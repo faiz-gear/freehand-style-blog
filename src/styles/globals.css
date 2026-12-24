@@ -1,112 +1,611 @@
-/* 导入手绘风格设计系统 */
-@import "./design-system/colors.css";
-@import "./design-system/typography.css";
-@import "./design-system/components.css";
-@import "./design-system/utils.css";
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* 全局样式 */
+/* Day and night colors from the approved 21st Canvas. */
+:root {
+  color-scheme: light;
+  --desk: #f6faf7;
+  --paper: #fffefa;
+  --ink: #1b4351;
+  --soft: #9ed3b9;
+  --accent: #7dc0d9;
+  --strong: #398ba8;
+  --deep: #265f75;
+  --edge: #154555;
+  --link: #216583;
+  --muted: #526e78;
+  --dot: #2c74781f;
+}
+[data-theme="ink"] {
+  color-scheme: dark;
+  --desk: #1b243f;
+  --paper: #252f4d;
+  --ink: #e6ebfc;
+  --soft: #a9b0ed;
+  --accent: #b0bdfb;
+  --strong: #7f90e8;
+  --deep: #48577f;
+  --edge: #2b365d;
+  --link: #b5c8ff;
+  --muted: #b3bfdc;
+  --dot: #b1bbf32b;
+}
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+    system-ui, sans-serif;
+  --display: "Times New Roman", Times, Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --wash: color-mix(in srgb, var(--accent) 18%, var(--paper));
+  --chrome: color-mix(in oklab, var(--paper) 95%, var(--ink));
+
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+}
+html,
 body {
-  background-color: var(--color-paper-primary);
-  color: var(--color-ink-primary);
-  font-family: var(--font-handwriting-body);
-  /* 添加更清新的纸张纹理背景 */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%237dc0d9' fill-opacity='0.02'%3E%3Cpath opacity='.5' d='M96 95h4v1h-4v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4h-9v4h-1v-4H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15v-9H0v-1h15V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h9V0h1v15h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9h4v1h-4v9zm-1 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm9-10v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-10 0v-9h-9v9h9zm-9-10h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9zm10 0h9v-9h-9v9z'/%3E%3Cpath d='M6 5V0H5v5H0v1h5v94h1V6h94V5H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--desk);
+  color: var(--ink);
+}
+[hidden] {
+  display: none !important;
+}
+#themes {
+  position: absolute;
+  right: 12px;
+  top: 10px;
+  z-index: 4;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#themes:hover,
+#themes:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  #themes {
+    opacity: 1;
+    right: 6px;
+    top: 2px;
+    transform: scale(0.82);
+    transform-origin: top right;
+  }
+}
+#themes svg,
+#pane .by svg {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#themes {
+  padding: 5px 4px;
+  border-radius: 22px;
+  margin-left: 2px;
+  touch-action: manipulation;
+}
+#themes:hover {
+  background: none;
+}
+.mode-track {
+  display: grid;
+  grid-template-columns: repeat(2, 27px);
+  justify-items: center;
+  align-items: center;
+  position: relative;
+  height: 26px;
+  padding: 1px 2px;
+  border-radius: 20px;
+  background: #e0eeec;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mode-track:before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: 27px;
+  border-radius: 20px;
+  box-shadow: 0 0.5px 2px #15364f40;
+  background: var(--paper);
+  transition: transform 0.18s ease;
+}
+.mode-track svg {
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.mode-track .sun {
+  color: var(--deep);
+}
+#themes:hover .mode-track {
+  box-shadow: inset 0 0 0 1px var(--strong);
+}
+[data-theme="ink"] .mode-track {
+  background: var(--desk);
+}
+[data-theme="ink"] .mode-track:before {
+  transform: translateX(27px);
+  background: var(--accent);
+}
+[data-theme="ink"] .sun {
+  color: var(--muted);
+}
+[data-theme="ink"] .moon {
+  color: var(--desk);
+  fill: currentColor;
 }
 
-/* 主容器样式 */
-.container-hand {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem;
-  /* 轻微的不规则边距 */
-  padding-left: calc(1rem + 5px);
-  padding-right: calc(1rem - 3px);
+.cdp-status {
+  position: relative;
+}
+.cdp-status .finder-index {
+  position: absolute;
+  right: 10px;
+  color: var(--link);
+}
+.cdp-status .finder-index:hover {
+  text-decoration: underline;
+}
+[data-theme="ink"] .cdp-root .cdp-notes {
+  background: var(--chrome);
+}
+[data-theme="ink"] .cdp-root :is(.cdp-link, .cdp-to) {
+  color: var(--link);
+}
+@media (max-width: 355px) {
+  .cdp-root[data-compact="on"] .cdp-dock .cdp-dock-btn {
+    width: 7vw;
+    height: 7vw;
+  }
 }
 
-/* 博客内容样式 */
-.prose {
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  word-break: break-word;
-  hyphens: auto;
+#pane {
+  font: 14px/1.5 var(--sans);
+  -webkit-user-select: text;
+  container-type: inline-size;
 }
-
-.prose img {
-  max-width: 100% !important;
-  height: auto !important;
-  margin-left: auto;
-  margin-right: auto;
+#pane .by,
+#pane .by > a,
+#pane .signature,
+#pane .row {
+  display: flex;
+  align-items: center;
 }
-
-.prose pre {
-  max-width: 100%;
-  overflow-x: auto;
+#pane .by svg {
+  width: 17px;
+  height: 17px;
 }
-
-.prose iframe {
-  max-width: 100%;
+#pane .row:hover,
+#pane .by a:hover {
+  background: var(--wash);
 }
-
-.prose table {
+#pane button,
+#pane a {
+  border-radius: 5px;
+  cursor: pointer;
+}
+#pane svg {
   display: block;
-  max-width: 100%;
-  overflow-x: auto;
+  overflow: visible;
+  flex: none;
 }
-
-/* 添加动画相关的自定义样式 */
-@layer utilities {
-  /* 添加透视效果 */
-  .perspective-1000 {
-    perspective: 1000px;
+#pane button:focus-visible,
+#pane input:focus-visible,
+#pane a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 3px;
+}
+/* Reader and content panels */
+#pane {
+  outline: none;
+  overflow: auto;
+  flex: 1;
+  overscroll-behavior: contain;
+  user-select: text;
+}
+#pane article,
+#pane .panel {
+  overflow-wrap: anywhere;
+  width: min(100%, 740px);
+  padding: 32px 52px 40px;
+  margin: 0 auto;
+}
+#pane .by {
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 500;
+}
+#pane .by a {
+  gap: 4px;
+  padding: 3px 7px 3px 0;
+}
+#pane .by .tag,
+#pane .tag {
+  display: inline-flex;
+  align-items: center;
+  background: var(--wash);
+  border-radius: 7px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--link);
+}
+#pane article > h1,
+#pane .panel h1 {
+  margin: 19px 0 15px;
+  font-size: 30px;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  font-weight: 650;
+}
+#pane article > h1:after,
+#pane .panel h1:after {
+  content: "";
+  display: block;
+  width: 114px;
+  height: 7px;
+  background: var(--strong);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='6'%3E%3Cpath d='M0 3 Q5 0 10 3 T20 3 T30 3 T40 3' stroke='black' stroke-width='1.8' fill='none'/%3E%3C/svg%3E")
+    repeat-x;
+  margin-top: 6px;
+}
+#pane .signature {
+  font-size: 14px;
+  color: var(--muted);
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 22px;
+}
+#pane .signature > :not(:first-child) {
+  border-left: 1px solid var(--line);
+  padding-left: 12px;
+  line-height: 1.1;
+}
+#pane p {
+  line-height: 1.95;
+  font-size: 17px;
+  margin: 12px 0;
+}
+#pane .codebox {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  margin: 18px 0;
+  height: 130px;
+}
+#pane .codebox pre,
+#pane .demo {
+  background: var(--wash);
+  border-radius: 10px;
+  margin: 0;
+  display: grid;
+  align-items: center;
+}
+#pane .codebox pre {
+  padding: 0 24px;
+  flex: 1;
+}
+#pane code {
+  font: 15px/1.65 var(--mono);
+}
+#pane p code {
+  background: var(--wash);
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+#pane pre code em {
+  font-style: normal;
+  color: var(--link);
+}
+#pane .demo {
+  position: relative;
+  place-items: center;
+  width: 31%;
+  border: 1px dashed var(--strong);
+  background: linear-gradient(
+      to right,
+      transparent calc(50% - 0.5px),
+      var(--line) 50%,
+      transparent calc(50% + 0.6px)
+    ),
+    linear-gradient(
+      transparent calc(50% - 0.5px),
+      var(--line) 50%,
+      transparent calc(50% + 0.6px)
+    ),
+    var(--wash);
+}
+#pane .demo svg {
+  width: 64px;
+}
+#pane .panel h1 {
+  margin-top: 6px;
+  margin-bottom: 24px;
+}
+#pane .panel h2 {
+  font-weight: 600;
+  font-size: 17px;
+  margin: 24px 0 8px;
+}
+#pane .panel p {
+  font-size: 16px;
+}
+#pane .panel p:first-child {
+  margin-top: 0;
+}
+#pane .row {
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  gap: 10px;
+  border-radius: 0;
+}
+#pane .row strong {
+  font-size: 17px;
+  font-weight: 550;
+}
+#pane .row-copy > span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 4px 0 0;
+}
+#pane .row-end {
+  margin: 0;
+  min-width: 0;
+  max-width: 34%;
+  text-align: right;
+  color: var(--link);
+}
+#pane .panel input {
+  width: 100%;
+  padding: 10px 15px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  cursor: text;
+  font-size: 16px;
+}
+#pane .panel input::placeholder {
+  color: var(--muted);
+}
+#pane .chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#pane .chips .tag {
+  font-size: 15px;
+  font-weight: 500;
+  padding: 7px 13px;
+}
+#pane .meta {
+  font-size: 13px !important;
+  color: var(--muted);
+  margin: 0;
+}
+#pane .panel-head {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+#pane .panel-head > .tag,
+#pane .by > a {
+  flex: none;
+}
+#pane .row-copy {
+  min-width: 0;
+  flex: 1;
+}
+#pane .row-copy strong {
+  display: block;
+}
+#pane .row-end time {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+#pane .panel .meta {
+  margin: 0 0 16px;
+}
+#pane #find {
+  color: var(--ink);
+}
+#pane a.tag:hover,
+#pane .chips a:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+#pane .project summary {
+  cursor: pointer;
+  list-style: none;
+}
+#pane .project summary::-webkit-details-marker {
+  display: none;
+}
+#pane .project summary::after {
+  content: "";
+  border: solid var(--muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  width: 8px;
+  height: 8px;
+  margin: 0 8px;
+}
+#pane .project[open] summary::after {
+  transform: rotate(-135deg);
+}
+#pane .project .chips {
+  padding: 14px 12px;
+}
+#pane .cover {
+  max-height: 360px;
+  width: 100%;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+#pane .notion {
+  line-height: 1.9;
+  font-size: 17px;
+}
+#pane .notion p {
+  white-space: pre-wrap;
+}
+#pane .notion a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--link);
+}
+#pane .notion :is(h1, h2, h3) {
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 26px 0 12px;
+}
+#pane .notion h1 {
+  font-size: 25px;
+}
+#pane .notion h2 {
+  font-size: 22px;
+}
+#pane .notion h3 {
+  font-size: 19px;
+}
+#pane .notion blockquote {
+  border-color: var(--strong);
+  color: var(--muted);
+}
+#pane .notion :is(pre, details, hr, img, .bg-paper-secondary) {
+  border-color: var(--line);
+}
+#pane .notion :is(pre, .bg-paper-secondary) {
+  background: var(--wash);
+}
+#pane .notion :not(pre) > code {
+  background: var(--wash);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.9em;
+}
+#pane .notion pre code {
+  font-size: 14px;
+}
+#pane .notion img {
+  max-width: 100%;
+  height: auto;
+}
+#pane .notion figcaption {
+  color: var(--muted);
+}
+#pane .notion li {
+  margin-block: 0.4em;
+}
+#pane article footer {
+  margin: 32px 0 0;
+  font-size: 14px;
+}
+@container (max-width:670px) {
+  #pane .by a,
+  #pane .chips a {
+    min-height: 38px;
+  }
+  #pane .by .tag {
+    padding: 5px 12px;
   }
 
-  /* 手写文字动画 */
-  .handwriting-animation {
-    animation: write-in 1.5s forwards;
+  #pane article,
+  #pane .panel {
+    padding: 22px;
   }
-
-  @keyframes write-in {
-    0% {
-      clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
-      opacity: 0;
-    }
-    100% {
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-      opacity: 1;
-    }
+  #pane .panel h1,
+  #pane article > h1 {
+    font-size: 23px;
   }
-
-  /* GPU加速 */
-  .transform-gpu {
-    transform: translateZ(0);
-    will-change: transform;
+  #pane p {
+    font-size: 16px;
+    line-height: 1.85;
   }
-
-  /* 墨水扩散效果 */
-  .ink-spread {
-    transition: background 0.5s ease;
-    position: relative;
-    overflow: hidden;
+  #pane .codebox {
+    height: 110px;
+    gap: 8px;
   }
-
-  .ink-spread::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.05);
-    border-radius: 50%;
-    transform: scale(0);
-    transition: transform 0.5s ease;
+  #pane .codebox pre {
+    padding: 0 10px;
   }
-
-  .ink-spread:hover::before {
-    transform: scale(2);
+  #pane code {
+    font-size: clamp(10px, 3.1vw, 14px);
+  }
+  #pane .demo {
+    width: 26%;
+  }
+  #pane .demo svg {
+    width: 42px;
+  }
+  #pane .row {
+    padding: 12px 0;
+  }
+  #pane .row strong {
+    font-size: 15px;
+  }
+  #pane .row-end {
+    font-size: 12px;
+  }
+}
+@container (max-width: 360px) {
+  #pane article,
+  #pane .panel {
+    padding: 16px;
+  }
+  #pane .codebox {
+    gap: 6px;
+  }
+  #pane code {
+    font-size: 10.5px;
+  }
+  #pane .codebox pre {
+    padding: 0 7px;
+  }
+  #pane .demo svg {
+    width: 36px;
+  }
+}
+@container (max-width: 670px) {
+  #pane .notion {
+    font-size: 16px;
+  }
+  #pane .notion pre code {
+    font-size: 13px;
+  }
+  #pane .panel-head {
+    gap: 8px;
+  }
+  #pane .row-end {
+    max-width: 40%;
+  }
+  #pane .signature {
+    font-size: 13px;
+    gap: 8px;
   }
 }

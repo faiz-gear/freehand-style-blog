@@ -88,8 +88,8 @@ function renderRichText(richText: RichTextItemResponse[] | undefined): string {
       }
 
       // 处理链接
-      if (text.href) {
-        content = `<a href="${text.href}" target="_blank" rel="noopener noreferrer" class="text-accent-blue hover:text-accent-blue-dark underline-hand transition-colors">${content}</a>`;
+      if (text.href && /^(https?:|mailto:|tel:|\/|#)/i.test(text.href)) {
+        content = `<a href="${escapeHtml(text.href)}" target="_blank" rel="noopener noreferrer" class="text-accent-blue hover:text-accent-blue-dark underline-hand transition-colors">${content}</a>`;
       }
 
       return content;
@@ -199,12 +199,12 @@ function renderToggle(block: BlockObjectResponse): string {
  */
 function renderCode(block: BlockObjectResponse): string {
   if (block.type !== "code") return "";
-  const code = renderRichText(block.code.rich_text);
-  const language = block.code.language || "plaintext";
+  const code = escapeHtml(
+    block.code.rich_text.map((item) => item.plain_text).join(""),
+  );
+  const language = escapeHtml(block.code.language || "plaintext");
   return `
-    <pre class="bg-paper-tertiary border-ink-light rounded-lg border p-4 my-4 overflow-x-auto">
-      <code class="language-${language}">${code}</code>
-    </pre>
+    <pre class="bg-paper-tertiary border-ink-light rounded-lg border p-4 my-4 overflow-x-auto"><code class="language-${language}">${code}</code></pre>
   `;
 }
 
@@ -241,6 +241,11 @@ function renderImage(block: BlockObjectResponse): string {
     imageUrl = block.image.file.url;
   }
 
+  if (!/^https?:\/\//i.test(imageUrl)) return "";
+  imageUrl = escapeHtml(imageUrl);
+  const alt = escapeHtml(
+    block.image.caption.map((item) => item.plain_text).join("") || "图片",
+  );
   const caption = block.image.caption
     ? renderRichText(block.image.caption)
     : "";
@@ -248,9 +253,9 @@ function renderImage(block: BlockObjectResponse): string {
   return `
     <figure class="my-6 w-full overflow-hidden">
       <div class="relative w-full">
-        <img 
-          src="${imageUrl}" 
-          alt="${caption || "图片"}" 
+        <img
+          src="${imageUrl}"
+          alt="${alt}"
           class="border-ink-light mx-auto rounded-lg border transition-opacity duration-300 max-w-full w-auto"
           loading="lazy"
           decoding="async"
@@ -261,9 +266,9 @@ function renderImage(block: BlockObjectResponse): string {
           onerror="this.onerror=null; this.src='/images/placeholders/image-placeholder.svg'; this.style.opacity='1'"
         />
         <noscript>
-          <img 
-            src="${imageUrl}" 
-            alt="${caption || "图片"}" 
+          <img
+            src="${imageUrl}"
+            alt="${alt}"
             class="border-ink-light mx-auto rounded-lg border max-w-full w-auto"
             width="800"
             height="600"
