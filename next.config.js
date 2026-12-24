@@ -6,6 +6,7 @@ import "./src/env.js";
 
 /** @type {import("next").NextConfig} */
 const config = {
+  devIndicators: { buildActivity: false, appIsrStatus: false },
   images: {
     domains: ["www.notion.so", "prod-files-secure.s3.us-west-2.amazonaws.com"],
     formats: ["image/avif", "image/webp"],

@@ -1,3 +1,48 @@
+# Lyle 的随笔涂鸦
+
+在仓库根目录运行 Next.js 博客。桌面、Dock 和阅读窗口已经集成在主应用中，无需启动单独的 Vite 模板。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+打开 [本地博客](http://localhost:3000)。默认使用薄荷纸白主题。在桌面空白处右键，点 Change Wallpaper 旁的月亮或太阳切换靛蓝夜读和浅色模式。移到右上角也会显示开关，触屏上开关常驻。
+
+- 单击选中图标，双击或按回车打开。触屏轻点即可打开。拖动桌面空白区域可以框选，右键选择 Clean Up 复位图标。
+- 双击「博客文章」打开 Finder，在文件夹中双击文章进入阅读窗口。底部的「查看全部」可以进入原博客栏目。文章和标签沿用原网址。
+- 点击 Dock 启动应用或恢复最小化的窗口。拖动标题栏移动窗口，双击标题栏缩放，拖动右下角调整大小。阅读窗口归入 Finder。
+- 按 `⌘ K` 或 `Ctrl K` 打开 Spotlight，搜索标题、摘要和标签。方向键选择，回车打开，`Esc` 关闭浮层。Launchpad 也支持搜索。
+- Dock 的 Skills 显示九项常用技能，桌面「技能清单」保留完整分类。Mail 打开本机邮件程序，Messages 使用本地预设问答，Trash 只操作演示条目。
+
+## 连接 Notion
+
+将下列两个变量一起设置在项目根目录的 `.env.local` 或部署环境中。只在服务端使用这两个变量。请将数据库授权给对应的 Notion 集成。修改配置后，重新启动开发服务或重新构建生产站点。
+
+```dotenv
+NOTION_API_KEY=
+NOTION_BLOG_DATABASE_ID=
+```
+
+沿用以下数据库字段。
+
+| 字段 | Notion 类型 | 用途 |
+| --- | --- | --- |
+| `title` | 标题 | 文章标题 |
+| `slug` | 文本 | 文章链接中唯一的路径段 |
+| `status` | 单选 | 仅显示 `Published` |
+| `date` | 日期 | 按日期倒序排列 |
+| `summary` | 文本 | 列表摘要和搜索 |
+| `tags` | 多选 | 文章标签与筛选 |
+| `coverImage`、`AuthorAvatar` | URL | 可选的封面与头像 |
+| `Author` | 文本 | 可选的作者名 |
+
+未设置这两个变量时，开发模式展示标记为示例的文章，生产模式展示空列表。配置 Notion 后，列表、标签、搜索和正文均读取已发布的数据，生产页面每 24 小时重新验证。只在使用 Drizzle 时需要 `DATABASE_URL`。
+
+运行 `pnpm check` 检查类型和代码规范，运行 `pnpm build` 生成生产版本。
+
+桌面、窗口管理、图标和 Dock 改编自 Kedhareswer Naidu 的 [Coquette Desktop Portfolio](https://21st.dev/@kedhareswer/templates/coquette-macos-desktop-portfolio-template)，详见 [MIT 许可证](src/components/desktop/LICENSE)。
+
 # Create T3 App
 
 This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.

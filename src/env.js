@@ -7,12 +7,12 @@ export const env = createEnv({
    * isn't built with invalid env vars.
    */
   server: {
-    DATABASE_URL: z.string().url(),
+    DATABASE_URL: z.string().url().optional(),
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
-    NOTION_API_KEY: z.string(),
-    NOTION_BLOG_DATABASE_ID: z.string(),
+    NOTION_API_KEY: z.string().optional(),
+    NOTION_BLOG_DATABASE_ID: z.string().optional(),
   },
 
   /**
@@ -46,3 +46,9 @@ export const env = createEnv({
    */
   emptyStringAsUndefined: true,
 });
+
+// The blog reads from Notion. Only Drizzle needs a Postgres connection.
+export function getDatabaseUrl() {
+  if (!env.DATABASE_URL) throw new Error("Drizzle requires DATABASE_URL");
+  return env.DATABASE_URL;
+}

@@ -1,4 +1,6 @@
-import { notion, databaseId } from "./client";
+import { cache } from "react";
+import { previewPosts } from "./preview";
+import { isLocalPreview, notion, databaseId } from "./client";
 import type { BlogPost, BlogPostListItem } from "../../types/blog";
 import type {
   PageObjectResponse,
@@ -95,169 +97,94 @@ function convertNotionPageToBlogPost(
   };
 }
 
-/**
- * 获取所有已发布的博客文章
- */
-export async function getAllPublishedBlogPosts(): Promise<BlogPostListItem[]> {
-  try {
+const published = { property: "status", select: { equals: "Published" } };
+
+// Keep the Notion database and credentials on the server. A configured database
+// never falls back to example posts, even if the query returns no results.
+async function listPosts(tag?: string): Promise<BlogPostListItem[]> {
+  if (!databaseId) {
+    if (!isLocalPreview) return [];
+    return tag
+      ? previewPosts.filter((post) => post.tags.includes(tag))
+      : previewPosts;
+  }
+  const posts: BlogPostListItem[] = [];
+  let cursor: string | undefined;
+  do {
     const response = await notion.databases.query({
       database_id: databaseId,
-      filter: {
-        property: "status",
-        select: {
-          equals: "Published",
-        },
-      },
-      sorts: [
-        {
-          property: "date",
-          direction: "descending",
-        },
-      ],
+      filter: tag
+        ? {
+            and: [
+              published,
+              { property: "tags", multi_select: { contains: tag } },
+            ],
+          }
+        : published,
+      sorts: [{ property: "date", direction: "descending" }],
+      start_cursor: cursor,
     });
-
-    return response.results.map((page: unknown) =>
-      convertNotionPageToBlogPost(page as PageObjectResponse),
-    );
-  } catch (error) {
-    console.error("Error fetching blog posts from Notion:", error);
-    return [];
-  }
+    for (const page of response.results) {
+      if (page.object !== "page" || !("properties" in page)) continue;
+      const post = convertNotionPageToBlogPost(page);
+      if (post.slug) posts.push(post);
+    }
+    cursor = response.next_cursor ?? undefined;
+  } while (cursor);
+  return posts;
 }
 
-/**
- * 通过slug获取单个博客文章
- */
-export async function getBlogPostBySlug(
-  slug: string,
-): Promise<BlogPost | null> {
-  try {
+// Deduplicate metadata and page reads during a render. ISR handles the 24h route cache.
+export const getAllPublishedBlogPosts = cache(() => listPosts());
+export const getBlogPostsByTag = cache((tag: string) => listPosts(tag));
+
+export async function getAllTags(): Promise<string[]> {
+  const posts = await getAllPublishedBlogPosts();
+  return Array.from(new Set(posts.flatMap((post) => post.tags)));
+}
+
+export const getBlogPostBySlug = cache(
+  async (slug: string): Promise<BlogPost | null> => {
+    if (!databaseId) {
+      return isLocalPreview
+        ? previewPosts.find((post) => post.slug === slug) ?? null
+        : null;
+    }
     const response = await notion.databases.query({
       database_id: databaseId,
       filter: {
-        property: "slug",
-        rich_text: {
-          equals: slug,
-        },
+        and: [published, { property: "slug", rich_text: { equals: slug } }],
       },
+      page_size: 1,
     });
-
-    if (response.results.length === 0) {
-      return null;
-    }
-
-    const page = response.results[0] as PageObjectResponse;
-    const blogPost = convertNotionPageToBlogPost(page);
-    const properties = page.properties;
-
-    // 获取页面内容
-    const blocks = await getPageBlocks(page.id);
-
-    // 添加额外的属性
+    const page = response.results[0];
+    if (!page || page.object !== "page" || !("properties" in page)) return null;
     return {
-      ...blogPost,
-      content: blocks,
-      coverImage: extractUrl(properties.coverImage as NotionProperty),
+      ...convertNotionPageToBlogPost(page),
+      content: await getPageBlocks(page.id),
+      coverImage: extractUrl(page.properties.coverImage as NotionProperty),
       author: {
-        name: extractPlainText(properties.Author as NotionProperty),
-        avatarUrl: extractUrl(properties.AuthorAvatar as NotionProperty),
+        name: extractPlainText(page.properties.Author as NotionProperty),
+        avatarUrl: extractUrl(page.properties.AuthorAvatar as NotionProperty),
       },
     };
-  } catch (error) {
-    console.error(`Error fetching blog post with slug ${slug}:`, error);
-    return null;
-  }
-}
+  },
+);
 
-/**
- * 获取页面的所有块内容
- */
 export async function getPageBlocks(
   pageId: string,
 ): Promise<BlockObjectResponse[]> {
-  try {
-    const blocks: BlockObjectResponse[] = [];
-    let cursor: string | undefined;
-
-    while (true) {
-      const { results, next_cursor } = await notion.blocks.children.list({
-        block_id: pageId,
-        start_cursor: cursor,
-      });
-
-      blocks.push(...(results as BlockObjectResponse[]));
-
-      if (!next_cursor) {
-        break;
-      }
-
-      cursor = next_cursor;
+  const blocks: BlockObjectResponse[] = [];
+  let cursor: string | undefined;
+  do {
+    const response = await notion.blocks.children.list({
+      block_id: pageId,
+      start_cursor: cursor,
+    });
+    for (const block of response.results) {
+      if ("type" in block) blocks.push(block);
     }
-
-    return blocks;
-  } catch (error) {
-    console.error(`Error fetching blocks for page ${pageId}:`, error);
-    return [];
-  }
-}
-
-/**
- * 获取所有标签
- */
-export async function getAllTags(): Promise<string[]> {
-  try {
-    const posts = await getAllPublishedBlogPosts();
-    const tagsSet = new Set<string>();
-
-    posts.forEach((post) => {
-      post.tags.forEach((tag) => tagsSet.add(tag));
-    });
-
-    return Array.from(tagsSet);
-  } catch (error) {
-    console.error("Error fetching tags:", error);
-    return [];
-  }
-}
-
-/**
- * 通过标签获取博客文章
- */
-export async function getBlogPostsByTag(
-  tag: string,
-): Promise<BlogPostListItem[]> {
-  try {
-    const response = await notion.databases.query({
-      database_id: databaseId,
-      filter: {
-        and: [
-          {
-            property: "status",
-            select: {
-              equals: "Published",
-            },
-          },
-          {
-            property: "tags",
-            multi_select: {
-              contains: tag,
-            },
-          },
-        ],
-      },
-      sorts: [
-        {
-          property: "date",
-          direction: "descending",
-        },
-      ],
-    });
-
-    return response.results.map((page: unknown) =>
-      convertNotionPageToBlogPost(page as PageObjectResponse),
-    );
-  } catch (error) {
-    console.error(`Error fetching blog posts with tag ${tag}:`, error);
-    return [];
-  }
+    cursor = response.next_cursor ?? undefined;
+  } while (cursor);
+  return blocks;
 }

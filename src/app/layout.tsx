@@ -1,33 +1,28 @@
 import "~/styles/globals.css";
-
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 import MainLayout from "~/components/layout/MainLayout";
+import "~/styles/coquette.css";
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: "Lyle的博客",
-  description: "Lyle的随笔涂鸦：思想的自由表达",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  title: { default: "Lyle 的随笔涂鸦", template: "%s | Lyle 的博客" },
+  description: "Lyle 的随笔涂鸦，记录编程、设计与生活。",
+  icons: { icon: "/bow.svg" },
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="zh-CN">
+    <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        {/* 预取关键页面 */}
-        <link rel="prefetch" href="/" as="document" />
-        <link rel="prefetch" href="/blog" as="document" />
-        <link rel="prefetch" href="/about" as="document" />
-        <link rel="prefetch" href="/projects" as="document" />
-        <link rel="prefetch" href="/skills" as="document" />
-        <link rel="prefetch" href="/contact" as="document" />
-
-        {/* DNS预解析 */}
-        <link rel="dns-prefetch" href="https://www.notion.so" />
-        <link
-          rel="dns-prefetch"
-          href="https://prod-files-secure.s3.us-west-2.amazonaws.com"
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("lyle-theme")==="ink")document.documentElement.dataset.theme="ink"}catch{}`,
+          }}
         />
       </head>
       <body>

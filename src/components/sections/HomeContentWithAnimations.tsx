@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
 import {
   HandwritingText,
   PaperShake,
   InkSpread,
-  HandDrawnBorder,
 } from "~/components/animations";
 
 // 定义博客文章类型
@@ -78,38 +76,6 @@ export default function HomeContentWithAnimations({
         </section>
       )}
     </>
-  );
-}
-
-// 特色卡片组件
-interface FeaturedCardProps {
-  title: string;
-  description: string;
-  href: string;
-  className?: string;
-}
-
-function FeaturedCard({
-  title,
-  description,
-  href,
-  className = "",
-}: FeaturedCardProps) {
-  return (
-    <HandDrawnBorder
-      width={320}
-      height={220}
-      strokeColor="#666"
-      className="h-full w-full"
-    >
-      <Link
-        href={href}
-        className={`bg-paper block h-full rounded-lg border-2 p-6 transition-transform duration-200 hover:scale-[1.02] ${className}`}
-      >
-        <h3 className="mb-3 text-lg font-semibold">{title}</h3>
-        <p className="text-ink-secondary text-sm">{description}</p>
-      </Link>
-    </HandDrawnBorder>
   );
 }
 
