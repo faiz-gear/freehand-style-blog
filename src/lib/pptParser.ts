@@ -24,9 +24,9 @@ const SLIDE_ID = /^(?:slide|ppt-slide|page)[-_ ]?\d*$/i;
 
 function attr(attrs: string, name: string): string | null {
   const escaped = name.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
-  const quoted = attrs.match(new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*([\\\"'])([^\\\"']*)", "i"));
+  const quoted = new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*([\\\"'])([^\\\"']*)", "i").exec(attrs);
   if (quoted) return quoted[2] ?? null;
-  const unquoted = attrs.match(new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*([^\\s>]+)", "i"));
+  const unquoted = new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*([^\\s>]+)", "i").exec(attrs);
   return unquoted?.[1] ?? null;
 }
 
@@ -63,11 +63,13 @@ function isSlideRoot(tag: string, attrs: string): boolean {
 }
 
 function titleFromHtml(html: string, fallback: string): string {
-  const dataTitle = html.match(/data-slide-title\s*=\s*[\\"']([^\\"']+)[\\"']/i)?.[1];
+  const screenLabel = /data-screen-label\s*=\s*[\"']([^\"']+)[\"']/i.exec(html)?.[1];
+  if (screenLabel?.trim()) return screenLabel.trim();
+  const dataTitle = /data-slide-title\s*=\s*[\"']([^\"']+)[\"']/i.exec(html)?.[1];
   if (dataTitle?.trim()) return dataTitle.trim();
-  const aria = html.match(/aria-label\s*=\s*[\\"']([^\\"']+)[\\"']/i)?.[1];
+  const aria = /aria-label\s*=\s*[\"']([^\"']+)[\"']/i.exec(html)?.[1];
   if (aria?.trim()) return aria.trim();
-  const heading = html.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i)?.[1] ?? "";
+  const heading = /<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i.exec(html)?.[1] ?? "";
   const text = heading.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return text.slice(0, 120) || fallback;
 }
@@ -105,25 +107,38 @@ function sourceStyles(source: string): string {
 function parseWithDom(source: string): Root[] {
   const doc = new DOMParser().parseFromString(source, "text/html");
   const styles = documentStyles(doc);
+  const isOpenDesignDeck = doc.documentElement.hasAttribute("data-od-deck-protocol");
   const candidates = Array.from(doc.querySelectorAll(
     "[data-slide], [data-slide-id], [data-slide-index], [data-slide-number], [data-page-index], [data-page-number], [role=slide], .slide, .ppt-slide, .slide-page, .slide-container, .powerpoint-slide, .page, .page-container, [id^=slide-], [id^=page-]",
   ));
   let roots = dedupeRoots(candidates);
-  const sharedStyles = Array.from(doc.querySelectorAll("head style, head link[rel=stylesheet]")).map((node) => node.outerHTML).join("");
   if (roots.length === 0) {
     const children = Array.from(doc.body?.children ?? []).filter((element) => !/^(script|style|link|meta)$/i.test(element.tagName));
-    if (children.length > 1 && children.every((element) => /^(section|article|div|main)$/i.test(element.tagName))) roots = children;
+    // Bare section/article siblings are a common export shape. A page made of
+    // several direct divs is still one slide, so keep that document intact.
+    if (children.length > 1 && children.every((element) => /^(section|article)$/i.test(element.tagName))) roots = children;
   }
   return roots.map((element, order) => {
-    const html = styles + element.outerHTML;
+    const slide = element.cloneNode(true) as Element;
+    if (isOpenDesignDeck) slide.classList.add("active");
+    const markup = isOpenDesignDeck
+      ? '<div class="deck-shell"><div class="deck-stage">' + slide.outerHTML + "</div></div>"
+      : slide.outerHTML;
+    const html = styles + markup;
     const indexes = [element.getAttribute("data-slide-index"), element.getAttribute("data-slide-number"), element.getAttribute("data-page-index"), element.getAttribute("data-page-number")];
     const first = indexes.find((value) => value !== null && value.trim() !== "");
     const numeric = first === undefined ? null : Number(first);
+    const title = [
+      element.getAttribute("data-screen-label"),
+      element.getAttribute("data-slide-title"),
+      element.getAttribute("aria-label"),
+      element.querySelector("h1,h2,h3")?.textContent,
+    ].find((value) => value?.trim())?.trim() ?? "";
     return {
       html,
       order,
       explicitIndex: numeric !== null && Number.isFinite(numeric) ? numeric : null,
-      title: element.getAttribute("data-slide-title") || element.getAttribute("aria-label") || element.querySelector("h1,h2,h3")?.textContent?.trim() || "",
+      title,
     };
   });
 }
@@ -144,6 +159,7 @@ function parseWithoutDom(source: string): Root[] {
       const at = stack.map((entry) => entry.tag).lastIndexOf(tag);
       if (at < 0) continue;
       const entry = stack[at];
+      if (!entry) continue;
       stack.length = at;
       if (entry.candidate && !stack.some((parent) => parent.candidate)) roots.push({ start: entry.start, end: tags.lastIndex, attrs: entry.attrs, order: order++ });
       else if (!entry.candidate && /^(section|article)$/i.test(entry.tag) && !stack.some((parent) => /^(section|article)$/i.test(parent.tag))) visualRoots.push({ start: entry.start, end: tags.lastIndex, attrs: entry.attrs, order: order++ });

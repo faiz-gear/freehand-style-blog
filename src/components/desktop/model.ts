@@ -55,6 +55,7 @@ export type Kind =
   | "notes"
   | "music"
   | "skills"
+  | "ppt"
   | "trash";
 export type Phase = "in" | "open" | "out" | "min" | "hidden";
 export type Win = {
@@ -261,6 +262,7 @@ export const DOCK: DockApp[] = [
   { key: "notes", label: "Now", kind: "notes" },
   { key: "music", label: "Music Box", kind: "music" },
   { key: "skills", label: "Skills", kind: "skills" },
+  { key: "ppt", label: "PowerPoint", kind: "ppt" },
   { key: "trash", label: "Trash", kind: "trash" },
 ];
 
@@ -294,6 +296,7 @@ export const SIZES: { [K in Kind]: { w: number; h: number; title: string } } = {
   notes: { w: 300, h: 320, title: "Now" },
   music: { w: 340, h: 180, title: "Music Box" },
   skills: { w: 400, h: 300, title: "Skills" },
+  ppt: { w: 980, h: 700, title: "PowerPoint" },
   trash: { w: 400, h: 260, title: "Trash" },
 };
 

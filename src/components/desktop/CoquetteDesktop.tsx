@@ -17,6 +17,7 @@ import {
   Launchpad,
   Spotlight,
 } from "./Apps";
+import { PptView } from "./PptView";
 import {
   DOCK_RESERVE,
   SIZES,
@@ -871,6 +872,7 @@ export default function CoquetteDesktopPortfolio({
               {w.kind === "notes" && <NotesView c={c} />}
               {w.kind === "music" && <MusicView c={c} />}
               {w.kind === "skills" && <SkillsView c={c} />}
+              {w.kind === "ppt" && <PptView />}
               {w.kind === "trash" && <TrashView />}
             </div>
             {!w.max && !compact && (

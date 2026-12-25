@@ -1,0 +1,16 @@
+{
+  "decks": [
+    {
+      "id": "all-code-is-slop",
+      "title": "All code is slop",
+      "source": "/ppt/all-code-is-slop/all-code-is-slop-slides.html",
+      "slideCount": 14
+    },
+    {
+      "id": "safe-software-factory",
+      "title": "Building a safe software factory",
+      "source": "/ppt/safe-software-factory/safe-software-factory-deck.html",
+      "slideCount": 19
+    }
+  ]
+}

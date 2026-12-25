@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="en" data-od-deck-protocol="1">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>all code is slop (except mine) · talk slides</title>
+  <style>
+    /* ===========================================================
+       Deck framework — DO NOT EDIT the rules in this <style> block.
+       Edit only inside the second <style> block below (per-deck
+       styles) and inside <section class="slide"> bodies.
+
+       Contract this framework provides:
+         - 1920×1080 fixed canvas, scaled to fit the viewport
+         - Only .slide.active is visible at a time
+         - Programmatic prev/next + counter elements kept outside the scaled
+           stage but hidden by default so the host can render the UI chrome
+         - OD Deck Protocol v1 absolute navigation + slide-state events
+         - Keyboard (← → space PgUp PgDn Home End R), half-slide click, and stored
+           position survive iframe focus quirks
+         - "Save as PDF" produces a multi-page vertical PDF, one slide
+           per page, by toggling every slide visible under @media print
+       =========================================================== */
+    :root {
+      /* SLOT: theme tokens — the only top-level CSS the agent edits.
+         Add or override --bg / --fg / --accent / etc. here. */
+      --bg: #ffffff;
+      --fg: #161616;
+      --muted: #707070;
+      --accent: #d97d7d;
+      --surface: #ffffff;
+      --shell: #efede8;
+      --ink: #161616;
+      --ink-soft: #3a3a3a;
+      --pink: #d97d7d;
+      --blue: #3e9bc9;
+      --green: #3fa65b;
+      --green-ink: #2e8b48;
+      --purple: #a86fc8;
+      --yellow: #dfaf45;
+      --red: #d46b6b;
+      --red-ink: #c25555;
+      --gray: #8a8a8a;
+      --hl: #ffe96b;
+      --cream: #fdf6e9;
+      --line: rgba(22, 22, 22, 0.14);
+      --hand: "Chalkboard SE", "Comic Sans MS", "Comic Neue", "Segoe Print", "Marker Felt", cursive;
+      --mono: "Courier New", ui-monospace, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--shell);
+      color: var(--fg);
+      font: 18px/1.5 -apple-system, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .deck-shell {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+    .deck-stage {
+      width: 1920px;
+      height: 1080px;
+      background: var(--bg);
+      position: relative;
+      transform-origin: top left;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    /* Visibility toggle hardened with :not(.active) + !important so cascade
+       order can't break it. The previous `.slide { display:none }` rule
+       lost the cascade whenever a per-slide variant class (e.g.
+       `.s-cold { display:grid }`) was declared after it on the same
+       element — every slide silently became visible at once. The
+       `!important` is a belt-and-suspenders against agent code that adds
+       `!important` on variant classes too. */
+    .slide:not(.active) { display: none !important; }
+    /* The active default uses :where() so it has zero specificity. Per-slide
+       variant classes like `.s-cold { display:grid }` or
+       `.s-magazine { display:block }` can override the default flex layout
+       just by declaring `display` — no need for the variant to be more
+       specific. The hide rule above still wins for inactive slides. */
+    :where(.slide.active) { display: flex; flex-direction: column; }
+
+    /* Programmatic chrome — counter + prev/next live outside the scaled
+       stage so the host bridge can read/update them, but they stay hidden
+       in preview, presentation, fullscreen, and new-tab modes. */
+    .deck-counter {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: rgba(10, 14, 26, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.18em;
+      z-index: 1000;
+    }
+    .deck-counter button {
+      width: 36px; height: 36px;
+      background: transparent;
+      color: #fff;
+      border: 0;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s;
+    }
+    .deck-counter button:hover { background: rgba(255, 255, 255, 0.12); }
+    .deck-counter button[disabled] { opacity: 0.3; cursor: default; }
+    .deck-counter .deck-count {
+      padding: 0 14px;
+      letter-spacing: 0.22em;
+    }
+    .deck-counter .deck-count .total { color: rgba(255, 255, 255, 0.5); }
+    .deck-hint {
+      position: fixed;
+      bottom: 26px;
+      right: 28px;
+      color: rgba(255, 255, 255, 0.4);
+      font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      z-index: 999;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Print / PDF stitching — every slide stacks top-to-bottom, one per
+       page. The viewer's "Share → PDF" relies on this; do not remove. */
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body {
+        width: 1920px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      .deck-shell {
+        position: static !important;
+        display: block !important;
+        inset: auto !important;
+      }
+      .deck-stage {
+        width: 1920px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        position: static !important;
+      }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1920px !important;
+        height: 1080px !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .deck-counter, .deck-hint { display: none !important; }
+    }
+  </style>
+  <style>
+    /* SLOT: per-deck styles — hand-drawn talk style after poteto's original deck.
+       Do not redefine .deck-shell / .deck-stage / .slide / .deck-counter /
+       .deck-hint or anything inside @media print. */
+
+    .s-page {
+      display: flex;
+      flex-direction: column;
+      padding: 68px 110px 110px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--hand);
+    }
+    .s-center {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    svg text { font-family: var(--hand); }
+
+    /* ---------- hand-lettered type ---------- */
+    .t {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 82px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .t-center { text-align: center; }
+    .sub {
+      margin-top: 6px;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 40px;
+      line-height: 1.3;
+      color: var(--pink);
+    }
+    .sub-center { text-align: center; }
+    .hl {
+      background: linear-gradient(180deg, transparent 28%, var(--hl) 28%, var(--hl) 88%, transparent 88%);
+      padding: 0 8px;
+    }
+    .mono { font-family: var(--mono); font-size: 0.9em; }
+
+    /* ---------- hand-drawn boxes & chips ---------- */
+    .box {
+      border: 3px solid var(--sk, var(--ink));
+      border-radius: 26px 20px 24px 18px / 20px 26px 18px 24px;
+      background: #ffffff;
+    }
+    .c-blue { --sk: var(--blue); }
+    .c-green { --sk: var(--green); }
+    .c-purple { --sk: var(--purple); }
+    .c-yellow { --sk: var(--yellow); }
+    .c-red { --sk: var(--red); }
+    .c-pink { --sk: var(--pink); }
+    .chip {
+      display: block;
+      text-align: center;
+      border: 3px solid var(--sk, var(--ink));
+      border-radius: 16px 13px 15px 12px / 13px 16px 12px 15px;
+      background: #ffffff;
+      padding: 12px 10px;
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .arr { color: var(--ink); flex: none; }
+    .arr.pink { color: var(--pink); }
+
+    /* ---------- signature ---------- */
+    .psig {
+      position: absolute;
+      left: 110px;
+      right: 56px;
+      bottom: 34px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--hand);
+      font-size: 22px;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .psig .poteto {
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--pink);
+    }
+
+    /* ---------- 01 cover ---------- */
+    .s-cover { justify-content: space-between; padding-top: 84px; }
+    .cover-kicker {
+      font-size: 25px;
+      line-height: 1.2;
+      color: var(--muted);
+    }
+    .cover-title {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 170px;
+      line-height: 1.16;
+      color: var(--ink);
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+    .cover-pink {
+      margin-top: 6px;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 90px;
+      line-height: 1.25;
+      color: var(--pink);
+    }
+    .cover-credit { padding-bottom: 8px; }
+    .cover-name {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .cover-org {
+      margin-top: 4px;
+      font-size: 31px;
+      line-height: 1.3;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- 02 quality & quantity ---------- */
+    .s2-title {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 156px;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .s2-sub {
+      margin-top: 12px;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 46px;
+      line-height: 1.3;
+      color: var(--pink);
+    }
+    .s2-note {
+      margin-top: 56px;
+      font-size: 30px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- 03 pyramid ---------- */
+    .pyr { width: 1160px; height: auto; margin-top: 2px; }
+    .pyr-cap { margin-top: 4px; font-size: 25px; line-height: 1.45; color: var(--muted); }
+
+    /* ---------- 04 garden + principles ---------- */
+    .s4-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 52px;
+      margin-top: 26px;
+      align-items: stretch;
+    }
+    .s4-list { display: flex; flex-direction: column; gap: 22px; padding-top: 6px; }
+    .s4-item { display: grid; grid-template-columns: 70px 1fr; gap: 18px; align-items: start; }
+    .s4-num {
+      width: 60px;
+      height: 60px;
+      display: grid;
+      place-items: center;
+      border: 3px solid var(--pink);
+      border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 29px;
+      color: var(--pink);
+    }
+    .s4-h { font-family: var(--hand); font-weight: 700; font-size: 38px; line-height: 1.25; color: var(--ink); }
+    .s4-p { margin-top: 2px; font-size: 27px; line-height: 1.5; color: var(--ink-soft); }
+    .s4-card { background: var(--cream); padding: 22px 26px 16px; display: flex; flex-direction: column; }
+    .s4-card-title { font-family: var(--hand); font-weight: 700; font-size: 40px; line-height: 1.25; color: var(--ink); text-align: center; }
+    .s4-card-cap { margin-top: 2px; text-align: center; font-size: 26px; line-height: 1.35; color: var(--ink-soft); }
+    .plant { width: 100%; height: auto; margin-top: 4px; }
+
+    /* ---------- 05 Dune directory ---------- */
+    .s5-row {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 40px;
+      margin-top: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+    .s5-note { padding: 28px 30px 30px; align-self: start; }
+    .tagline { font-family: var(--hand); font-weight: 700; font-size: 25px; line-height: 1.35; }
+    .s5-note-h { margin-top: 12px; font-family: var(--hand); font-weight: 700; font-size: 38px; line-height: 1.25; color: var(--ink); }
+    .s5-note-p { margin-top: 10px; font-size: 26px; line-height: 1.5; color: var(--ink-soft); }
+    .s5-dir { display: flex; flex-direction: column; }
+    .dir-cap { font-size: 24px; line-height: 1.3; color: var(--ink-soft); font-weight: 700; }
+    .dir-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px 1fr;
+      align-items: stretch;
+      margin-top: 14px;
+    }
+    .dashbox {
+      border: 2.5px dashed #9b9b9b;
+      border-radius: 16px 12px 14px 11px / 12px 16px 11px 14px;
+      padding: 18px 20px 22px;
+    }
+    .dlabel { font-family: var(--hand); font-size: 25px; line-height: 1.2; color: var(--ink-soft); margin-bottom: 14px; }
+    .chips2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .chips2 .chip:first-child { grid-column: 1 / -1; margin-right: 70px; }
+    .chips1 { display: flex; flex-direction: column; gap: 11px; }
+    .dirmid { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6px; }
+    .crossline { width: 100%; border-top: 3px dashed #9b9b9b; position: relative; height: 0; }
+    .xmark {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fff;
+      padding: 0 6px;
+      font-size: 34px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .crosscap { margin-top: 20px; text-align: center; font-size: 23px; line-height: 1.35; color: var(--ink-soft); }
+    .sharedchip { margin-top: 16px; width: 88%; }
+    .sharedcap { margin-top: 6px; font-size: 22px; color: var(--muted); }
+
+    /* ---------- hand-drawn bar charts ---------- */
+    .vchart {
+      display: flex;
+      align-items: flex-end;
+      gap: 36px;
+      height: 400px;
+      padding: 0 24px 0 28px;
+      border-left: 3px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+    }
+    .vcol { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .vval { font-family: var(--hand); font-weight: 700; font-size: 29px; line-height: 1.2; margin-bottom: 8px; white-space: nowrap; }
+    .vbar {
+      width: 100%;
+      max-width: 160px;
+      height: calc(var(--v) / var(--max) * 330px);
+      background: #ffffff;
+      border: 3px solid var(--c, var(--ink));
+      border-bottom: 0;
+      border-radius: 12px 12px 0 0;
+    }
+    .vxlabels { display: flex; gap: 36px; padding: 10px 24px 0 28px; }
+    .vxlabels span { flex: 1; text-align: center; font-size: 25px; line-height: 1.3; color: var(--ink-soft); }
+
+    /* ---------- 06 comments ---------- */
+    .s6-row {
+      display: grid;
+      grid-template-columns: 760px 1fr;
+      gap: 70px;
+      margin-top: 16px;
+      align-items: start;
+    }
+    .s6-chart .vchart { gap: 64px; padding: 0 44px 0 36px; height: 360px; }
+    .s6-chart .vbar { max-width: 220px; height: calc(var(--v) / var(--max) * 290px); }
+    .s6-chart .vxlabels { gap: 64px; padding: 10px 44px 0 36px; }
+    .s6-side { padding-top: 2px; }
+    .s6-big {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 124px;
+      line-height: 1.05;
+      color: var(--red);
+    }
+    .s6-bigcap { font-family: var(--hand); font-weight: 700; font-size: 36px; line-height: 1.25; color: var(--ink); }
+    .s6-text { margin-top: 14px; font-size: 27px; line-height: 1.55; color: var(--ink-soft); }
+
+    /* ---------- 07 runtime verification ---------- */
+    .rv-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      margin-top: 24px;
+    }
+    .rv-card { width: 660px; padding: 20px 30px 24px; text-align: center; }
+    .rv-card h3 { font-family: var(--hand); font-weight: 700; font-size: 38px; line-height: 1.25; color: var(--ink); }
+    .rv-plus { font-family: var(--hand); font-weight: 700; font-size: 58px; line-height: 1; color: var(--ink); }
+    .fm { width: 100%; max-width: 470px; height: auto; margin: 6px auto 0; display: block; }
+    .rv-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 2px; font-size: 23px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+    .term {
+      margin: 12px auto 0;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px 22px;
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 20px;
+      line-height: 1.95;
+      color: var(--ink);
+      background: #fff;
+      white-space: nowrap;
+    }
+    .rv-cap { margin-top: 12px; font-size: 26px; line-height: 1.3; color: var(--ink-soft); }
+    .rv-wide {
+      margin: 22px auto 0;
+      width: 1240px;
+      padding: 18px 30px;
+      text-align: center;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .rv-foot { margin-top: 16px; text-align: center; font-size: 25px; line-height: 1.45; color: var(--muted); }
+
+    /* ---------- 08 formal verification ---------- */
+    .tri {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 42px;
+      width: 100%;
+    }
+    .fcard { padding: 30px 32px 34px; text-align: left; }
+    .ftag { font-family: var(--hand); font-weight: 700; font-size: 32px; line-height: 1.2; }
+    .fh { margin-top: 8px; font-family: var(--hand); font-weight: 700; font-size: 42px; line-height: 1.25; color: var(--ink); }
+    .fp { margin-top: 8px; font-size: 26px; line-height: 1.5; color: var(--ink-soft); }
+    .fnote { margin-top: 34px; font-size: 27px; line-height: 1.45; color: var(--ink-soft); text-align: center; }
+
+    /* ---------- 09 tweet card ---------- */
+    .tw-wrap { position: relative; margin-top: 20px; width: 1500px; }
+    .tweet {
+      border: 2.5px solid #b5b5b5;
+      border-radius: 12px;
+      padding: 26px 40px 26px;
+      background: #fff;
+    }
+    .tw-head { display: flex; align-items: center; gap: 16px; }
+    .avatar {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: #7c1c1c;
+      border: 3px solid #5e1414;
+      flex: none;
+    }
+    .tw-name { font-family: var(--hand); font-weight: 700; font-size: 30px; line-height: 1.2; color: var(--ink); }
+    .tw-handle { font-family: var(--hand); font-size: 23px; line-height: 1.3; color: var(--muted); }
+    .tw-text { margin-top: 14px; font-size: 32px; line-height: 1.5; color: var(--ink); font-weight: 700; }
+    .tw-quote { margin-top: 4px; font-size: 26px; line-height: 1.55; color: var(--ink); font-weight: 700; white-space: nowrap; }
+    .tw-ellipse { position: relative; display: inline; }
+    .tw-ellipse svg { position: absolute; left: -52px; top: -23px; width: calc(100% + 124px); height: calc(100% + 42px); pointer-events: none; overflow: visible; }
+    .tw-note { margin-top: 16px; font-size: 28px; line-height: 1.45; color: var(--ink-soft); }
+    .tw-note b { color: var(--pink); }
+    .split70 {
+      display: flex;
+      width: 1500px;
+      height: 52px;
+      margin-top: 22px;
+      border: 3px solid var(--ink);
+      border-radius: 18px 14px 16px 13px / 14px 18px 13px 16px;
+      overflow: hidden;
+    }
+    .s70a { width: 70%; background: #dcefd6; display: flex; align-items: center; padding-left: 24px; font-family: var(--hand); font-weight: 700; font-size: 25px; color: var(--ink); white-space: nowrap; }
+    .s70b { width: 30%; background: #e9e7e2; display: flex; align-items: center; padding-left: 20px; font-family: var(--hand); font-weight: 700; font-size: 24px; color: var(--ink-soft); white-space: nowrap; }
+    .tw-src { margin-top: 14px; font-size: 23px; line-height: 1.4; color: var(--muted); }
+
+    /* ---------- 10 PR chart ---------- */
+    .s10-row {
+      display: grid;
+      grid-template-columns: 1fr 470px;
+      gap: 66px;
+      margin-top: 22px;
+      align-items: start;
+    }
+    .s10-chart .vchart { height: 400px; gap: 28px; }
+    .s10-chart .vbar { max-width: 132px; height: calc(var(--v) / var(--max) * 330px); }
+    .s10-chart .vxlabels { gap: 28px; }
+    .s10-side { display: flex; flex-direction: column; gap: 20px; }
+    .statline { display: grid; grid-template-columns: 224px 1fr; gap: 16px; align-items: baseline; }
+    .statnum { font-family: var(--hand); font-weight: 700; font-size: 58px; line-height: 1.15; color: var(--ink); white-space: nowrap; }
+    .statnum.pink { color: var(--pink); }
+    .statdesc { font-size: 25px; line-height: 1.42; color: var(--ink-soft); }
+    .s10-foot { margin-top: 16px; font-size: 23px; color: var(--muted); }
+
+    /* ---------- 11 performance ---------- */
+    .s11-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px 44px;
+      margin-top: 30px;
+    }
+    .phead { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--line); padding-bottom: 8px; gap: 10px; }
+    .pname { font-family: var(--hand); font-weight: 700; font-size: 32px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+    .pct { font-family: var(--hand); font-weight: 700; font-size: 30px; line-height: 1.2; white-space: nowrap; }
+    .pct.good { color: var(--green-ink); }
+    .pct.bad { color: var(--red-ink); }
+    .pbar { display: grid; grid-template-columns: 74px 1fr 128px; gap: 12px; align-items: center; margin-top: 11px; }
+    .pk { font-size: 23px; line-height: 1.2; color: var(--muted); }
+    .ptrack { height: 24px; }
+    .pfill {
+      height: 100%;
+      width: calc(var(--v) / var(--max) * 100%);
+      background: #fff;
+      border: 3px solid var(--c, var(--ink));
+      border-radius: 999px 900px 980px 920px / 900px 980px 920px 999px;
+    }
+    .pv { font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1.2; color: var(--ink); text-align: right; white-space: nowrap; }
+    .s11-foot { margin-top: 26px; font-size: 24px; line-height: 1.45; color: var(--muted); }
+
+    /* ---------- 12 software factory ---------- */
+    .flow4 {
+      display: grid;
+      grid-template-columns: 1fr 46px 1fr 46px 1fr 46px 1fr;
+      align-items: stretch;
+      margin-top: 44px;
+      width: 100%;
+    }
+    .flow4 .farrow svg { width: 44px; height: 30px; }
+    .flow4 .farrow { padding-top: 12px; }
+    .fstep { text-align: center; padding: 0 8px; }
+    .fnum {
+      width: 64px; height: 64px; margin: 0 auto;
+      display: grid; place-items: center;
+      border: 3px solid var(--pink);
+      border-radius: 50% 46% 52% 48% / 48% 52% 46% 50%;
+      font-family: var(--hand); font-weight: 700; font-size: 30px; color: var(--pink);
+    }
+    .fstep-h { margin-top: 14px; font-family: var(--hand); font-weight: 700; font-size: 32px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+    .fstep-p { margin-top: 8px; font-size: 24px; line-height: 1.45; color: var(--ink-soft); }
+    .farrow { display: grid; place-items: center; padding-top: 14px; }
+    .warnbox {
+      margin-top: 40px;
+      padding: 20px 34px;
+      text-align: center;
+      font-size: 30px;
+      line-height: 1.4;
+      color: var(--ink);
+      width: 100%;
+    }
+    .warnbox b { color: var(--red-ink); }
+
+    /* ---------- 13 release loop ---------- */
+    .loop4 {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr 56px 1fr 56px 1fr;
+      align-items: stretch;
+      margin-top: 38px;
+      width: 100%;
+    }
+    .lstep { padding: 24px 20px 28px; text-align: center; }
+    .lstep .ltag { font-family: var(--hand); font-weight: 700; font-size: 24px; line-height: 1.2; }
+    .lstep h3 { margin-top: 8px; font-family: var(--hand); font-weight: 700; font-size: 34px; line-height: 1.2; color: var(--ink); }
+    .lstep p { margin-top: 8px; font-size: 23px; line-height: 1.45; color: var(--ink-soft); }
+    .lfoot { margin-top: 32px; text-align: center; font-size: 27px; line-height: 1.45; color: var(--ink-soft); }
+
+    /* ---------- 14 closing ---------- */
+    .s-close { justify-content: space-between; padding-top: 84px; }
+    .close-title {
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 170px;
+      line-height: 1.16;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .close-pink {
+      margin-top: 4px;
+      font-family: var(--hand);
+      font-weight: 700;
+      font-size: 90px;
+      line-height: 1.25;
+      color: var(--pink);
+      white-space: nowrap;
+    }
+    .close-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 60px; padding-bottom: 8px; }
+    .close-src {
+      font-family: var(--hand);
+      font-size: 23px;
+      line-height: 1.6;
+      color: var(--muted);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="deck-stage" id="deck-stage">
+
+      <!-- ============ 01 COVER ============ -->
+      <section class="slide active s-page s-cover" data-screen-label="01 Cover">
+        <div class="cover-kicker">AI ENGINEER CODE SUMMIT 2026 · TALK SUMMARY</div>
+        <div>
+          <h1 class="cover-title">all code is slop</h1>
+          <div class="cover-pink">(except mine)</div>
+        </div>
+        <div class="cover-credit">
+          <div class="cover-name">poteto (aka Lauren Tan)</div>
+          <div class="cover-org">Grok Bot @ SpaceXSI</div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 01 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 02 QUALITY & QUANTITY ============ -->
+      <section class="slide s-page s-center" data-screen-label="02 Quality and Quantity">
+        <div class="s2-title">quality &amp; quantity</div>
+        <div class="s2-sub">3,000 PRs in a month · everyone can be a coding machine</div>
+        <div class="s2-note">The new meta: shipping fast without compromising on quality.</div>
+        <div class="psig">
+          <span>all code is slop · 02 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 03 POTETO PYRAMID ============ -->
+      <section class="slide s-page s-center" data-screen-label="03 Poteto Pyramid">
+        <h2 class="t t-center" style="font-size: 74px;">how do i trust my agents more?</h2>
+        <div class="sub sub-center">the poteto pyramid</div>
+        <svg class="pyr" viewBox="0 0 1340 560" role="img" aria-label="Inverted pyramid: codebase and static analysis are the two widest tiers, followed by verification, prose and human review">
+          <!-- cost arrow -->
+          <path d="M40 18 L40 522" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round"/>
+          <path d="M29 504 L40 524 L51 504" fill="none" stroke="#161616" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="24" y="270" transform="rotate(-90 24 270)" text-anchor="middle" font-size="27" font-weight="700" fill="#161616">cost</text>
+          <!-- triangle -->
+          <polygon points="100,8 1300,8 700,538" fill="none" stroke="#161616" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="224" y1="118" x2="1176" y2="118" stroke="#161616" stroke-width="3"/>
+          <line x1="347" y1="226" x2="1053" y2="226" stroke="#bdbdbd" stroke-width="3"/>
+          <line x1="465" y1="330" x2="935" y2="330" stroke="#bdbdbd" stroke-width="3"/>
+          <line x1="578" y1="430" x2="822" y2="430" stroke="#bdbdbd" stroke-width="3"/>
+          <!-- tier 1 -->
+          <text x="700" y="58" text-anchor="middle" font-size="46" font-weight="700" fill="#161616">codebase</text>
+          <text x="700" y="94" text-anchor="middle" font-size="23" fill="#3a3a3a">(good api design · architecture · refactoring)</text>
+          <!-- tier 2 -->
+          <text x="700" y="166" text-anchor="middle" font-size="46" font-weight="700" fill="#161616">static analysis</text>
+          <text x="700" y="202" text-anchor="middle" font-size="23" fill="#3a3a3a">(lints · types · compilers · tests · CI)</text>
+          <!-- tier 3 -->
+          <text x="700" y="274" text-anchor="middle" font-size="37" font-weight="700" fill="#c4c4c4">verification</text>
+          <text x="700" y="304" text-anchor="middle" font-size="21" fill="#c4c4c4">(formal, runtime)</text>
+          <!-- tier 4 -->
+          <text x="700" y="372" text-anchor="middle" font-size="33" font-weight="700" fill="#c4c4c4">prose</text>
+          <text x="700" y="398" text-anchor="middle" font-size="18" fill="#c4c4c4">(rules · skills · AGENTS.md)</text>
+          <!-- tier 5 -->
+          <text x="700" y="484" text-anchor="middle" font-size="18" font-weight="700" fill="#c4c4c4">human review</text>
+        </svg>
+        <div class="pyr-cap">Spend your time on the two widest tiers: codebase and static analysis. The further down, the more judgment it needs — and the more it costs.</div>
+        <div class="psig">
+          <span>all code is slop · 03 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 04 GARDEN ============ -->
+      <section class="slide s-page" data-screen-label="04 Corrections to Constraints">
+        <h2 class="t" style="font-size: 76px;">turn every correction into a constraint</h2>
+        <div class="sub">corrections → constraints, not another line in rules</div>
+        <div class="s4-grid">
+          <div class="s4-list">
+            <div class="s4-item">
+              <span class="s4-num">1</span>
+              <div>
+                <div class="s4-h">design a better API</div>
+                <div class="s4-p">Make the mistake impossible to write — rework the interface and architecture.</div>
+              </div>
+            </div>
+            <div class="s4-item">
+              <span class="s4-num">2</span>
+              <div>
+                <div class="s4-h">add a check</div>
+                <div class="s4-p">A lint rule stops it and tells the agent to fix the root cause.</div>
+              </div>
+            </div>
+            <div class="s4-item">
+              <span class="s4-num">3</span>
+              <div>
+                <div class="s4-h">delete old examples</div>
+                <div class="s4-p">Remove the bad patterns the next agent would copy as “the established way”.</div>
+              </div>
+            </div>
+          </div>
+          <div class="box c-pink s4-card">
+            <div class="s4-card-title">the codebase is a garden</div>
+            <svg class="plant" viewBox="0 0 720 330" role="img" aria-label="A row of plants: one workaround gets copied again and again into a pattern">
+              <defs>
+                <g id="sprout">
+                  <path d="M0 0 C -4 -34, 6 -62, 0 -96" fill="none" stroke="#3f7a4a" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M0 -100 C 6 -118, 20 -124, 28 -122 C 22 -108, 12 -100, 0 -98 Z" fill="#b7d8b0" stroke="#3f7a4a" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M0 -44 C -20 -48, -30 -58, -34 -70 C -18 -68, -6 -60, 0 -48 Z" fill="#b7d8b0" stroke="#3f7a4a" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M2 -64 C 20 -68, 30 -78, 34 -92 C 18 -88, 6 -80, 2 -66 Z" fill="#b7d8b0" stroke="#3f7a4a" stroke-width="2.5" stroke-linejoin="round"/>
+                  <path d="M0 0 C -14 16, 12 24, -2 42 M0 0 C 12 14, -8 26, 6 40" fill="none" stroke="#b97b5a" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+              </defs>
+              <!-- copy arrows -->
+              <path d="M128 62 C 150 46, 182 46, 204 58" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round"/>
+              <path d="M192 44 L206 59 L186 64" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="168" y="34" text-anchor="middle" font-size="24" font-weight="700" fill="#d97d7d">copy</text>
+              <path d="M298 62 C 320 46, 352 46, 374 58" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round"/>
+              <path d="M362 44 L376 59 L356 64" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="338" y="34" text-anchor="middle" font-size="24" font-weight="700" fill="#d97d7d">copy</text>
+              <path d="M468 62 C 490 46, 522 46, 544 58" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round"/>
+              <path d="M532 44 L546 59 L526 64" fill="none" stroke="#d97d7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="508" y="34" text-anchor="middle" font-size="24" font-weight="700" fill="#d97d7d">copy</text>
+              <!-- soil -->
+              <path d="M14 196 C 120 188, 230 202, 350 194 C 470 186, 590 200, 706 192" fill="none" stroke="#b97b5a" stroke-width="5" stroke-linecap="round"/>
+              <!-- plants: first is the workaround, rest are copies -->
+              <use href="#sprout" x="92" y="194"/>
+              <use href="#sprout" x="262" y="194"/>
+              <use href="#sprout" x="432" y="194"/>
+              <use href="#sprout" x="602" y="194"/>
+              <text x="92" y="300" text-anchor="middle" font-size="24" font-weight="700" fill="#161616">one workaround</text>
+              <text x="432" y="300" text-anchor="middle" font-size="24" font-weight="700" fill="#161616">the pattern</text>
+              <text x="432" y="326" text-anchor="middle" font-size="21" fill="#707070">each copy makes the next copy more likely</text>
+            </svg>
+          </div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 04 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 05 DUNE DIRECTORY ============ -->
+      <section class="slide s-page" data-screen-label="05 Dune Directory">
+        <h2 class="t" style="font-size: 72px;">directory structure is a form of context</h2>
+        <div class="sub">nuance tends to lead to slop · just design better APIs</div>
+        <div class="s5-row">
+          <div class="box c-blue s5-note">
+            <div class="tagline" style="color: var(--blue);">01 · ban useEffect in product code</div>
+            <div class="s5-note-h">take it out of product code</div>
+            <div class="s5-note-p">Allowed only inside Dune framework APIs. That whole class of problems leaves code review for good.</div>
+          </div>
+          <div class="s5-dir">
+            <div class="dir-cap">02 · directory structure is a form of context · Dune</div>
+            <div class="dir-grid">
+              <div class="dashbox">
+                <div class="dlabel">electron-renderer/</div>
+                <div class="chips2">
+                  <span class="chip c-blue">features/</span>
+                  <span class="chip c-purple">primitives/</span>
+                  <span class="chip c-green">client/</span>
+                </div>
+              </div>
+              <div class="dirmid">
+                <div class="crossline"><span class="xmark">✗</span></div>
+                <div class="crosscap">not even types</div>
+                <div class="chip c-yellow sharedchip">shared/</div>
+                <div class="sharedcap">shared types</div>
+              </div>
+              <div class="dashbox">
+                <div class="dlabel">electron-main/</div>
+                <div class="chips1">
+                  <span class="chip c-red">startup/</span>
+                  <span class="chip c-red">notifications/</span>
+                  <span class="chip c-red">update/</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 05 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 06 COMMENTS ARE LIABILITIES ============ -->
+      <section class="slide s-page" data-screen-label="06 Comments Are Liabilities">
+        <h2 class="t t-center">comments are liabilities</h2>
+        <div class="sub sub-center">we banned 99% of comments</div>
+        <div class="s6-row">
+          <div class="s6-chart">
+            <div class="vchart" style="--max: 65824">
+              <div class="vcol"><span class="vval">65,824</span><div class="vbar" style="--v: 65824; --c: var(--red);"></div></div>
+              <div class="vcol"><span class="vval">1,227</span><div class="vbar" style="--v: 1227; --c: var(--green);"></div></div>
+            </div>
+            <div class="vxlabels"><span>jul 31</span><span>today</span></div>
+            <div class="note" style="text-align: center; margin-top: 10px; font-size: 25px; color: var(--muted);">Guidance moved into lint diagnostics instead.</div>
+          </div>
+          <div class="s6-side">
+            <div class="s6-big">183</div>
+            <div class="s6-bigcap">zero-delay timer patches</div>
+            <div class="s6-text">One <span class="mono">setTimeout</span> added to fix a flicker spread through a shared module. Timers created and destroyed in a loop drove garbage collection and jank — and every comment rationalized it.</div>
+            <div class="s6-text"><span class="hl">Comments go stale, nobody reads them, and they are not enforceable.</span></div>
+          </div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 06 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 07 RUNTIME VERIFICATION ============ -->
+      <section class="slide s-page s-center" data-screen-label="07 Runtime Verification">
+        <h2 class="t t-center">runtime verification</h2>
+        <div class="sub sub-center">give the agent a running app — and a way to describe it</div>
+        <div class="rv-row">
+          <div class="box c-blue rv-card">
+            <h3>feature map</h3>
+            <svg class="fm" viewBox="0 0 460 180" role="img" aria-label="Feature map: nodes connecting features, user paths and proof that each works">
+              <line x1="60" y1="90" x2="133" y2="90" stroke="#161616" stroke-width="3"/>
+              <line x1="167" y1="82" x2="234" y2="53" stroke="#161616" stroke-width="3"/>
+              <line x1="167" y1="98" x2="234" y2="127" stroke="#161616" stroke-width="3"/>
+              <line x1="265" y1="50" x2="340" y2="50" stroke="#161616" stroke-width="3"/>
+              <line x1="265" y1="130" x2="340" y2="130" stroke="#161616" stroke-width="3"/>
+              <circle cx="42" cy="90" r="17" fill="#fff" stroke="#9b9b9b" stroke-width="3"/>
+              <circle cx="150" cy="90" r="17" fill="#fff" stroke="#dfaf45" stroke-width="3"/>
+              <circle cx="248" cy="50" r="17" fill="#fff" stroke="#9b9b9b" stroke-width="3"/>
+              <circle cx="248" cy="130" r="17" fill="#fff" stroke="#9b9b9b" stroke-width="3"/>
+              <circle cx="357" cy="50" r="17" fill="#fff" stroke="#3fa65b" stroke-width="3"/>
+              <circle cx="357" cy="130" r="17" fill="#fff" stroke="#3fa65b" stroke-width="3"/>
+            </svg>
+            <div class="rv-three"><span>what features exist</span><span>how users reach them</span><span>what proves it works</span></div>
+          </div>
+          <div class="rv-plus">+</div>
+          <div class="box c-yellow rv-card">
+            <h3>CLI</h3>
+            <div class="term">$ app aria-click --accessible-name "Settings"<br />$ app snapshot<br />$ app screenshot proof.png</div>
+            <div class="rv-cap">drive the real app</div>
+          </div>
+        </div>
+        <div class="box c-purple rv-wide">the agent checks its own work</div>
+        <div class="rv-foot">Reviews shift from reading diffs to checking evidence: videos, screenshots, state charts.</div>
+        <div class="psig">
+          <span>all code is slop · 07 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 08 FORMAL VERIFICATION ============ -->
+      <section class="slide s-page s-center" data-screen-label="08 Formal Verification">
+        <h2 class="t t-center" style="font-size: 66px;">formal verification: promising, not a silver bullet</h2>
+        <div class="sub sub-center">formal &amp; property-based · one more layer</div>
+        <div class="tri">
+          <div class="box c-blue fcard">
+            <div class="ftag" style="color: var(--blue);">TLA+</div>
+            <div class="fh">model checking</div>
+            <div class="fp">Checks core user flows such as notifications across devices and platforms.</div>
+          </div>
+          <div class="box c-green fcard">
+            <div class="ftag" style="color: var(--green-ink);">Lean</div>
+            <div class="fh">proofs</div>
+            <div class="fp">Proves properties for a custom virtualization library: no flicker, no jitter.</div>
+          </div>
+          <div class="box c-yellow fcard">
+            <div class="ftag" style="color: #a97c1f;">Bombadil</div>
+            <div class="fh">property-based tests</div>
+            <div class="fp">Property-based UI testing — already caught several UI bugs.</div>
+          </div>
+        </div>
+        <div class="fnote">Still early-stage experiments; it has found real bugs, but it is another layer — not a replacement.</div>
+        <div class="psig">
+          <span>all code is slop · 08 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 09 70% TWEET ============ -->
+      <section class="slide s-page" data-screen-label="09 70 Percent Verification">
+        <h2 class="t" style="font-size: 72px;">verification is where the tokens go</h2>
+        <div class="sub">70% of daily token spend goes into verifying patches</div>
+        <div class="tw-wrap">
+          <div class="tweet">
+            <div class="tw-head">
+              <span class="avatar" aria-hidden="true"></span>
+              <div>
+                <div class="tw-name">Cindy Sridharan</div>
+                <div class="tw-handle">@copyconstruct</div>
+              </div>
+            </div>
+            <p class="tw-text">Six months ago, what stopped me from trusting agents was a missing verification process.</p>
+            <p class="tw-text" style="margin-top: 4px;">Now —</p>
+            <p class="tw-quote"><span class="tw-ellipse"><span class="hl">70% of my daily token spend goes into verifying patches, and only ~20–30% into creating them.</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M96 26 C 99 54, 76 90, 44 95 C 12 99, 0 70, 3 44 C 6 16, 42 2, 78 7 C 91 9, 98 18, 96 26" fill="none" stroke="#d97d7d" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg></span></p>
+            <div class="tw-note">— <b>Lauren</b>: same here. Most of my token usage goes into verification.</div>
+          </div>
+          <div class="split70">
+            <div class="s70a">verifying patches · 70%</div>
+            <div class="s70b">creating · 20–30%</div>
+          </div>
+          <div class="tw-src">Source: Cindy Sridharan (@copyconstruct), Nov 5, 2026 — quoted and echoed by Lauren in the talk.</div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 09 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 10 MONTHLY PRS ============ -->
+      <section class="slide s-page" data-screen-label="10 Monthly Merged PRs">
+        <h2 class="t" style="font-size: 72px;">merged PRs: from 809 to 10,926</h2>
+        <div class="sub">merged pull requests per month · Grok Bot team</div>
+        <div class="s10-row">
+          <div class="s10-chart">
+            <div class="vchart" style="--max: 10926">
+              <div class="vcol"><span class="vval">809</span><div class="vbar" style="--v: 809; --c: #9b9b9b;"></div></div>
+              <div class="vcol"><span class="vval">1,784</span><div class="vbar" style="--v: 1784; --c: var(--green);"></div></div>
+              <div class="vcol"><span class="vval">4,203</span><div class="vbar" style="--v: 4203; --c: var(--green);"></div></div>
+              <div class="vcol"><span class="vval">5,648</span><div class="vbar" style="--v: 5648; --c: var(--green);"></div></div>
+              <div class="vcol"><span class="vval">10,926</span><div class="vbar" style="--v: 10926; --c: var(--green);"></div></div>
+            </div>
+            <div class="vxlabels"><span>jun</span><span>jul</span><span>aug</span><span>sep</span><span>oct</span></div>
+            <div class="s10-foot">Five-month total: 23,370 merged PRs (June–October 2026).</div>
+          </div>
+          <div class="s10-side">
+            <div class="statline">
+              <span class="statnum pink">227</span>
+              <span class="statdesc">contributors who shipped at least 1 PR in October (up from 15 in June)</span>
+            </div>
+            <div class="statline">
+              <span class="statnum">≈ 0.5%</span>
+              <span class="statdesc">PR revert share — steady, trending down</span>
+            </div>
+            <div class="statline">
+              <span class="statnum">11,000</span>
+              <span class="statdesc">production PRs from the whole team last month, about one stable release a day</span>
+            </div>
+          </div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 10 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 11 VELOCITY WITHOUT COMPROMISE ============ -->
+      <section class="slide s-page" data-screen-label="11 Velocity Without Compromise">
+        <h2 class="t" style="font-size: 74px;">velocity without compromise</h2>
+        <div class="sub">before → now · still an Electron app</div>
+        <div class="s11-grid">
+          <div class="pcard">
+            <div class="phead"><span class="pname">cold launch</span><span class="pct good">-39%</span></div>
+            <div class="pbar"><span class="pk">before</span><div class="ptrack"><div class="pfill" style="--v: 2304; --max: 2400; --c: #9b9b9b;"></div></div><span class="pv">2,304 ms</span></div>
+            <div class="pbar"><span class="pk">now</span><div class="ptrack"><div class="pfill" style="--v: 1395; --max: 2400; --c: var(--green);"></div></div><span class="pv">1,395 ms</span></div>
+          </div>
+          <div class="pcard">
+            <div class="phead"><span class="pname">typing, long chat</span><span class="pct good">-65%</span></div>
+            <div class="pbar"><span class="pk">before</span><div class="ptrack"><div class="pfill" style="--v: 8.4; --max: 9; --c: #9b9b9b;"></div></div><span class="pv">8.4 ms</span></div>
+            <div class="pbar"><span class="pk">now</span><div class="ptrack"><div class="pfill" style="--v: 2.9; --max: 9; --c: var(--green);"></div></div><span class="pv">2.9 ms</span></div>
+          </div>
+          <div class="pcard">
+            <div class="phead"><span class="pname">switch to short chat</span><span class="pct good">-44%</span></div>
+            <div class="pbar"><span class="pk">before</span><div class="ptrack"><div class="pfill" style="--v: 88; --max: 100; --c: #9b9b9b;"></div></div><span class="pv">88 ms</span></div>
+            <div class="pbar"><span class="pk">now</span><div class="ptrack"><div class="pfill" style="--v: 49; --max: 100; --c: var(--green);"></div></div><span class="pv">49 ms</span></div>
+          </div>
+          <div class="pcard">
+            <div class="phead"><span class="pname">resize window</span><span class="pct bad">+130%</span></div>
+            <div class="pbar"><span class="pk">before</span><div class="ptrack"><div class="pfill" style="--v: 3.0; --max: 8; --c: #9b9b9b;"></div></div><span class="pv">3.0 ms</span></div>
+            <div class="pbar"><span class="pk">now</span><div class="ptrack"><div class="pfill" style="--v: 6.9; --max: 8; --c: var(--red);"></div></div><span class="pv">6.9 ms</span></div>
+          </div>
+          <div class="pcard">
+            <div class="phead"><span class="pname">idle memory</span><span class="pct bad">+12%</span></div>
+            <div class="pbar"><span class="pk">before</span><div class="ptrack"><div class="pfill" style="--v: 488; --max: 600; --c: #9b9b9b;"></div></div><span class="pv">488 MiB</span></div>
+            <div class="pbar"><span class="pk">now</span><div class="ptrack"><div class="pfill" style="--v: 545; --max: 600; --c: var(--red);"></div></div><span class="pv">545 MiB</span></div>
+          </div>
+          <div class="pcard" style="display: flex; flex-direction: column; justify-content: center;">
+            <div class="pname" style="font-size: 29px; line-height: 1.45; color: var(--ink-soft); white-space: normal;">There is a ceiling, but Electron apps can be pretty fast.<br />Regressions are on the ledger too.</div>
+          </div>
+        </div>
+        <div class="s11-foot">Source: speaker's slides (may → now). Green = improved, red = regressed.</div>
+        <div class="psig">
+          <span>all code is slop · 11 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 12 SOFTWARE FACTORY ============ -->
+      <section class="slide s-page" data-screen-label="12 Software Factory">
+        <h2 class="t">don't build a software factory yet</h2>
+        <div class="sub">should i build a software factory?</div>
+        <div class="flow4">
+          <div class="fstep">
+            <div class="fnum">1</div>
+            <div class="fstep-h">add a lint rule</div>
+            <div class="fstep-p">Block new occurrences; explain how to fix the root cause.</div>
+          </div>
+          <div class="farrow"><svg class="arr pink" width="54" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="fstep">
+            <div class="fnum">2</div>
+            <div class="fstep-h">clean up old patterns</div>
+            <div class="fstep-p">Remove the bad examples agents would copy.</div>
+          </div>
+          <div class="farrow"><svg class="arr pink" width="54" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="fstep">
+            <div class="fnum">3</div>
+            <div class="fstep-h">strengthen verification</div>
+            <div class="fstep-p">Runtime, formal, property-based — as needed.</div>
+          </div>
+          <div class="farrow"><svg class="arr pink" width="54" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="fstep">
+            <div class="fnum">4</div>
+            <div class="fstep-h">then automate</div>
+            <div class="fstep-p">Triggers, cloud agents, automerge.</div>
+          </div>
+        </div>
+        <div class="box c-red warnbox">If the inner loop produces slop, automation only produces more slop — and you'll burn more tokens fixing it.</div>
+        <div class="psig">
+          <span>all code is slop · 12 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 13 RELEASE LOOP ============ -->
+      <section class="slide s-page" data-screen-label="13 Release Automation">
+        <h2 class="t" style="font-size: 70px;">release day: fuzz it, fix it, merge it</h2>
+        <div class="sub">the outer loop · build the factory on solid ground</div>
+        <div class="loop4">
+          <div class="box c-blue lstep">
+            <div class="ltag" style="color: var(--blue);">01</div>
+            <h3>cut a release</h3>
+            <p>Grok Bot prepares a new&nbsp;stable&nbsp;build.</p>
+          </div>
+          <div class="farrow"><svg class="arr" width="52" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="box c-yellow lstep">
+            <div class="ltag" style="color: #a97c1f;">02</div>
+            <h3>fuzz the build</h3>
+            <p>Spin up a Cursor project and use the app like a real user.</p>
+          </div>
+          <div class="farrow"><svg class="arr" width="52" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="box c-purple lstep">
+            <div class="ltag" style="color: var(--purple);">03</div>
+            <h3>open fix PRs</h3>
+            <p>One fix PR per bug.</p>
+          </div>
+          <div class="farrow"><svg class="arr" width="52" height="34" viewBox="0 0 80 40"><path d="M4 22 C 24 14, 50 24, 72 18" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M60 8 L74 18 L59 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="box c-green lstep">
+            <div class="ltag" style="color: var(--green-ink);">04</div>
+            <h3>automerge</h3>
+            <p>The constraints are in place; PRs are good by default.</p>
+          </div>
+        </div>
+        <div class="lfoot">Most product code landing in production no longer needs deep human review.</div>
+        <div class="psig">
+          <span>all code is slop · 13 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+      <!-- ============ 14 CLOSING ============ -->
+      <section class="slide s-page s-close" data-screen-label="14 Closing">
+        <div>
+          <h2 class="close-title">all code is slop</h2>
+          <div class="close-pink">(except yours)</div>
+        </div>
+        <div class="close-bottom">
+          <div class="cover-credit">
+            <div class="cover-name">poteto (aka Lauren Tan)</div>
+            <div class="cover-org">Grok Bot @ SpaceXSI</div>
+          </div>
+          <div class="close-src">
+            talk · AI Engineer Code Summit 2026<br />
+            ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine
+          </div>
+        </div>
+        <div class="psig">
+          <span>all code is slop · 14 / 14</span>
+          <span class="poteto">@poteto</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Framework chrome — DO NOT EDIT below this line. -->
+  <nav class="deck-counter" role="navigation" aria-label="Deck navigation">
+    <button type="button" id="deck-prev" aria-label="Previous slide">‹</button>
+    <span class="deck-count"><span id="deck-cur">01</span> <span class="total">/ <span id="deck-total">01</span></span></span>
+    <button type="button" id="deck-next" aria-label="Next slide">›</button>
+  </nav>
+  <div class="deck-hint">← / → · space · R reset</div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('deck-stage');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var prev = document.getElementById('deck-prev');
+      var next = document.getElementById('deck-next');
+      var cur = document.getElementById('deck-cur');
+      var total = document.getElementById('deck-total');
+      var STORE = 'deck:idx:' + (location.pathname || '/');
+      var idx = 0;
+
+      // ---- scale-to-fit ---------------------------------------------------
+      // The stage is 1920×1080 and sits at .deck-shell's (0, 0) in normal
+      // block flow — the shell is intentionally NOT a grid/flex container,
+      // so the stage's natural top-left is (0, 0). We scale via transform
+      // with transform-origin:top-left, then translate by the remainder to
+      // center the scaled box in the viewport. This survives nested
+      // transforms (e.g. when the OD viewer wraps the iframe in its own
+      // scale wrapper at zoom != 100%).
+      function fit() {
+        var sw = window.innerWidth;
+        var sh = window.innerHeight;
+        var pad = 32;
+        var s = Math.min((sw - pad) / 1920, (sh - pad) / 1080);
+        if (!isFinite(s) || s <= 0) s = 1;
+        var tx = (sw - 1920 * s) / 2;
+        var ty = (sh - 1080 * s) / 2;
+        stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+      }
+
+      // ---- navigation -----------------------------------------------------
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function paint() {
+        slides.forEach(function (el, i) { el.classList.toggle('active', i === idx); });
+        if (cur) cur.textContent = pad2(idx + 1);
+        if (total) total.textContent = pad2(slides.length);
+        if (prev) prev.toggleAttribute('disabled', idx <= 0);
+        if (next) next.toggleAttribute('disabled', idx >= slides.length - 1);
+        postDeckState();
+      }
+      function go(i) {
+        idx = Math.max(0, Math.min(slides.length - 1, i));
+        paint();
+        try { localStorage.setItem(STORE, String(idx)); } catch (_) {}
+      }
+      var OD_DECK_PROTOCOL_VERSION = 1;
+      function postDeckState() {
+        try {
+          window.parent.postMessage({
+            type: 'od:slide-state',
+            protocolVersion: OD_DECK_PROTOCOL_VERSION,
+            active: idx,
+            count: slides.length
+          }, '*');
+        } catch (_) {}
+      }
+      function announceDeckProtocol() {
+        try {
+          window.parent.postMessage({
+            type: 'od:deck-ready',
+            protocolVersion: OD_DECK_PROTOCOL_VERSION,
+            capabilities: ["absolute-navigation","state-events"]
+          }, '*');
+        } catch (_) {}
+      }
+      window.addEventListener('message', function (event) {
+        var data = event && event.data;
+        if (!data || data.type !== 'od:slide') return;
+        if (data.protocolVersion != null && data.protocolVersion !== OD_DECK_PROTOCOL_VERSION) return;
+        var target = idx;
+        if (data.action === 'go') {
+          if (typeof data.index !== 'number' || !isFinite(data.index)) return;
+          target = Math.floor(data.index);
+        } else if (data.action === 'next') target = idx + 1;
+        else if (data.action === 'prev') target = idx - 1;
+        else if (data.action === 'first') target = 0;
+        else if (data.action === 'last') target = slides.length - 1;
+        else return;
+        go(target);
+      });
+      function onKey(e) {
+        if (e.__odDeckKeyHandled) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.__odDeckKeyHandled = true; e.preventDefault(); go(idx + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.__odDeckKeyHandled = true; e.preventDefault(); go(idx - 1); }
+        else if (e.key === 'Home' || String(e.key).toLowerCase() === 'r') { e.__odDeckKeyHandled = true; e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.__odDeckKeyHandled = true; e.preventDefault(); go(slides.length - 1); }
+      }
+      // Capture phase + listen on both targets — inside the OD iframe,
+      // focus may be on window OR document; a single non-capture listener
+      // silently misses presses.
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      if (prev) prev.addEventListener('click', function () { go(idx - 1); });
+      if (next) next.addEventListener('click', function () { go(idx + 1); });
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        var t = e.target;
+        while (t && t !== document.body && t !== document.documentElement) {
+          var tag = String(t.tagName || '').toUpperCase();
+          if (
+            tag === 'A' ||
+            tag === 'BUTTON' ||
+            tag === 'INPUT' ||
+            tag === 'TEXTAREA' ||
+            tag === 'SELECT' ||
+            t.isContentEditable ||
+            t.getAttribute('role') === 'button' ||
+            t.getAttribute('role') === 'link'
+          ) return;
+          t = t.parentElement;
+        }
+        focusDeck();
+        if (e.clientX < window.innerWidth / 2) go(idx - 1);
+        else go(idx + 1);
+      }, true);
+
+      // Auto-focus body so arrow keys work without an initial click.
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+
+      // Restore last position.
+      try {
+        var saved = parseInt(localStorage.getItem(STORE) || '0', 10);
+        if (!isNaN(saved) && saved >= 0 && saved < slides.length) idx = saved;
+      } catch (_) {}
+
+      window.addEventListener('resize', fit);
+      announceDeckProtocol();
+      fit();
+      paint();
+      focusDeck();
+    })();
+  </script>
+</body>
+</html>
