@@ -2,7 +2,6 @@ import type { BlockObjectResponse } from "@notionhq/client/build/src/api-endpoin
 
 export interface BlogPost extends BlogPostListItem {
   content?: BlockObjectResponse[]; // Notion块内容
-  coverImage?: string;
   description?: string;
   publishedAt?: string;
   lastUpdatedAt?: string;
@@ -18,6 +17,7 @@ export interface BlogPostListItem {
   title: string;
   date: string;
   summary: string;
+  coverImage?: string;
   tags: string[];
   status: "Published" | "Revise" | "Draft" | "Idea";
 }

@@ -1,0 +1,2388 @@
+/* Lyle's Blog · 海岸手账主屏，iPhone 单页阅读与 iPad 分栏窗口 */
+.touch-ui {
+  --bg: #fff;
+  --text: #151719;
+  --secondary: #686e77;
+  --tertiary: #858892;
+  --blue: #0070ee;
+  --sep: #3c43502b;
+  --tint: #f1f3f7;
+  --glass: rgba(250, 252, 255, 0.76);
+  --edgeLight: inset 0 0 0 0.65px #ffffffce, inset 1px 1.5px 1px #ffffff80,
+    inset -0.5px -1px 1px #ffffff3b;
+  --float: 0 4px 25px #14243413, 0 1px 4px #12253c0d;
+  --icon: clamp(54px, 15.9vw, 68px);
+  --status: 60px;
+  --e: cubic-bezier(0.2, 0.8, 0.22, 1);
+  font: 16px/1.35 var(--sans);
+  color: var(--text);
+  letter-spacing: -0.2px;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--bg);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+[data-theme="ink"] .touch-ui {
+  --bg: #141c32;
+  --text: #eff3ff;
+  --secondary: #b4bed8;
+  --tertiary: #afb8cf;
+  --blue: #91baff;
+  --tint: #222d49;
+  --sep: #e0e7ff2c;
+  --glass: #2e3957c9;
+  --edgeLight: inset 0 0.8px 1px #ffffff50, inset 0 0 0 0.6px #ffffff40;
+  --float: 0 6px 24px #080e1e40, 0 2px 3px #080e1c36;
+  color-scheme: dark;
+}
+.touch-ui * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-ui .phone,
+.touch-ui .pad {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+}
+.touch-ui button,
+.touch-ui input,
+.touch-ui a {
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+.touch-ui button {
+  transition:
+    transform 0.16s var(--e),
+    opacity 0.16s ease;
+}
+.touch-ui button:active,
+.touch-ui a:active {
+  transform: scale(0.95);
+  opacity: 0.75;
+}
+.touch-ui button:focus-visible,
+.touch-ui a:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+.touch-ui svg,
+.touch-ui img {
+  display: block;
+  max-width: 100%;
+}
+.touch-ui svg {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.touch-ui .scroll::-webkit-scrollbar {
+  display: none;
+}
+.touch-ui .scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  min-height: 0;
+}
+.touch-ui .wall {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: #3587c5 url("/mobile/coast.webp") 54% center/cover no-repeat;
+}
+[data-theme="ink"] .touch-ui .wall {
+  filter: brightness(0.48) saturate(0.78) hue-rotate(19deg);
+}
+.touch-ui .wall:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    #002b541a 0%,
+    transparent 29%,
+    #11395923 51%,
+    transparent 65%,
+    #14385b12 85%
+  );
+}
+.touch-ui .status,
+.touch-ui .signal,
+.touch-ui .bars,
+.touch-ui .dock,
+.touch-ui .find,
+.touch-ui .circle,
+.touch-ui .capsule,
+.touch-ui .appbutton,
+.touch-ui .widget,
+.touch-ui .widgetBtn,
+.touch-ui .homebar,
+.touch-ui .shelf,
+.touch-ui .row,
+.touch-ui .meta,
+.touch-ui .feed-title,
+.touch-ui .strip,
+.touch-ui .logoLine,
+.touch-ui .choose,
+.touch-ui .navBar,
+.touch-ui .pill,
+.touch-ui .kbdline,
+.touch-ui .result,
+.touch-ui .searchbox,
+.touch-ui .headerStrip {
+  display: flex;
+  align-items: center;
+}
+.touch-ui .status {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--status);
+  z-index: 10;
+  font: 600 17px/1 var(--sans);
+  padding: 0 8.2% 0 14.15%;
+  pointer-events: none;
+  letter-spacing: 0.02em;
+}
+.touch-ui .status.inverse {
+  color: white;
+  text-shadow: 0 1px 6px #0003;
+}
+.touch-ui .island {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  transform: translateX(-50%);
+  border-radius: 24px;
+  background: #000;
+  width: 31%;
+  height: 37px;
+}
+.touch-ui .signal {
+  gap: 7px;
+  margin-left: auto;
+}
+.touch-ui .signal > svg {
+  width: 18px;
+  height: 18px;
+}
+.touch-ui .bars {
+  gap: 1.55px;
+  align-items: end;
+  height: 13px;
+}
+.touch-ui .bars i {
+  background: currentColor;
+  display: block;
+  width: 3.35px;
+  height: 100%;
+  border-radius: 1.1px;
+}
+.touch-ui .bars i:nth-child(1) {
+  height: 35%;
+}
+.touch-ui .bars i:nth-child(2) {
+  height: 54%;
+}
+.touch-ui .bars i:nth-child(3) {
+  height: 77%;
+}
+.touch-ui .battery {
+  width: 25.5px;
+  height: 12.5px;
+  position: relative;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  margin-right: 2px;
+}
+.touch-ui .battery:before,
+.touch-ui .battery:after {
+  content: "";
+  position: absolute;
+  background: currentColor;
+}
+.touch-ui .battery:before {
+  inset: 1.3px;
+  border-radius: 2px;
+}
+.touch-ui .battery:after {
+  width: 1.8px;
+  right: -3.5px;
+  top: 3.2px;
+  height: 4px;
+  opacity: 0.65;
+  border-radius: 0 3px 3px 0;
+}
+.touch-ui .pad {
+  --icon: 64px;
+  --status: max(28px, env(safe-area-inset-top));
+}
+.touch-ui .pad .status {
+  font-size: 14px;
+  letter-spacing: 0;
+  gap: 10px;
+  padding: 0 19px;
+}
+.touch-ui .pad .signal {
+  gap: 6px;
+  font-size: 13px;
+}
+.touch-ui .pad .signal svg {
+  width: 16px;
+}
+.touch-ui .pad .date {
+  font-size: 13px;
+}
+.touch-ui .pad .appname {
+  border-left: 1px solid #ffffff99;
+  padding-left: 10px;
+  font-size: 13px;
+}
+.touch-ui .homebar {
+  position: absolute;
+  width: 50%;
+  height: 25px;
+  bottom: 0;
+  left: 25%;
+  z-index: 12;
+  justify-content: center;
+}
+.touch-ui .homebar:after {
+  content: "";
+  display: block;
+  height: 5px;
+  border-radius: 10px;
+  width: 132px;
+  background: currentColor;
+  opacity: 0.91;
+}
+.touch-ui .pad .homebar {
+  width: 30%;
+  left: 35%;
+  padding-bottom: 6px;
+  height: 32px;
+}
+.touch-ui .pad .homebar:after {
+  width: 206px;
+  height: 4px;
+}
+.touch-ui .homebar.inverse {
+  color: white;
+}
+.touch-ui .glass,
+.touch-ui .circle,
+.touch-ui .capsule,
+.touch-ui .pill {
+  background: var(--glass);
+  box-shadow: var(--edgeLight), var(--float);
+  -webkit-backdrop-filter: blur(20px) saturate(1.65);
+  backdrop-filter: blur(20px) saturate(1.65);
+}
+.touch-ui .home {
+  position: absolute;
+  inset: 9.8% 6.65% auto;
+}
+.touch-ui .widgets,
+.touch-ui .apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6.6vw;
+}
+.touch-ui .widgetBtn,
+.touch-ui .appbutton {
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+.touch-ui .label {
+  font-size: 13px;
+  line-height: 17px;
+  letter-spacing: 0.05px;
+  font-weight: 550;
+  color: white;
+  text-shadow:
+    0 1px 4px #001939cc,
+    0 0.4px 7px #001b4077,
+    0 0 18px #0d2c45c9;
+}
+.touch-ui .widget {
+  aspect-ratio: 1;
+  width: 100%;
+  justify-content: center;
+  flex-direction: column;
+  box-shadow:
+    inset 0.5px 1px 1px #fff,
+    0 5px 12px #0c28532b,
+    0 1px 2px #00133321;
+  border-radius: 23%;
+  corner-shape: superellipse(1.65);
+  position: relative;
+  overflow: hidden;
+}
+.touch-ui .paper {
+  color: var(--ink);
+  background-color: var(--desk);
+  background-image: linear-gradient(90deg, #62b2c72b 0.7px, transparent 1px),
+    linear-gradient(#62b2c72b 0.7px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: center center;
+}
+.touch-ui .logotype {
+  display: block;
+  position: relative;
+  font: italic 700 clamp(40px, 12.25vw, 55px) / 0.84 var(--display);
+  transform: rotate(-6deg);
+  letter-spacing: -0.05em;
+  left: -4%;
+  margin-top: 3%;
+}
+.touch-ui .logotype svg {
+  position: absolute;
+  left: 0;
+  bottom: -14%;
+  width: 92%;
+}
+.touch-ui .sign {
+  font-weight: 550;
+  letter-spacing: 0.045em;
+  font-size: clamp(10.5px, 2.88vw, 13px);
+  margin-top: 13%;
+  color: var(--ink);
+}
+.touch-ui .logotype .bow {
+  position: absolute;
+  width: 44%;
+  top: 42%;
+  right: -25%;
+  transform: rotate(18deg);
+}
+.touch-ui .month {
+  background: var(--bg);
+}
+.touch-ui .cal {
+  width: 84%;
+  height: 84%;
+  display: flex;
+  flex-direction: column;
+  gap: 4%;
+  font-size: clamp(10px, 2.68vw, 12px);
+  font-weight: 580;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.touch-ui .cal strong {
+  color: #ff383c;
+  font-size: 1.28em;
+  margin-left: 3%;
+  letter-spacing: -0.02em;
+}
+.touch-ui .cal > .monthGrid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+  text-align: center;
+  align-items: center;
+}
+.touch-ui .monthGrid span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  height: 100%;
+}
+.touch-ui .monthGrid span:nth-child(-n + 7) {
+  font-size: 0.93em;
+  font-weight: 600;
+}
+.touch-ui .monthGrid span:is(:nth-child(7n), :nth-child(7n + 1)) {
+  color: #93949b;
+}
+.touch-ui .monthGrid span.today {
+  color: white;
+  isolation: isolate;
+}
+.touch-ui .today:after {
+  content: "";
+  background: #ff3b30;
+  position: absolute;
+  z-index: -1;
+  border-radius: 100%;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.touch-ui .apps {
+  margin: clamp(15px, 3.08dvh, 30px) -1.7vw 0;
+  grid-template-columns: repeat(4, 1fr);
+  gap: clamp(14px, 2.5dvh, 27px) 2.4vw;
+}
+.touch-ui .glyph {
+  width: var(--icon);
+  height: var(--icon);
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  corner-shape: superellipse(1.7);
+  overflow: hidden;
+  box-shadow:
+    0 2px 6px #172f5e38,
+    0 1px 1.5px #0b18352b;
+  background: linear-gradient(170deg, #fff 14%, #f1f4fa 83%, #fff);
+  border-radius: 32%;
+}
+.touch-ui .glyph:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0.9px 1px #fffd,
+    inset -0.4px -1px 1.3px #fff8,
+    inset 0 0 2px 1px #ffffff26;
+  z-index: 2;
+  background: linear-gradient(
+    161deg,
+    #fff2,
+    transparent 33%,
+    transparent 70%,
+    #ffffff1c
+  );
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.touch-ui .glyph > svg {
+  width: 100%;
+  height: 100%;
+}
+.touch-ui .glyph.blog {
+  background: linear-gradient(170deg, #ffb237, #ff8112 52%, #ff5d00);
+}
+.touch-ui .glyph.skill {
+  background: linear-gradient(170deg, #8999ff, #7955f4 57%, #522fe7);
+}
+.touch-ui .glyph.tags {
+  background: linear-gradient(178deg, #33e5c6, #09c0b8 75%, #00a8ac);
+}
+.touch-ui .glyph.slides {
+  background: linear-gradient(175deg, #ff8a5d, #ff4e26 72%, #e63718);
+}
+.touch-ui .glyph.message {
+  background: linear-gradient(#62f86a, #12ce45 84%, #19bf41);
+}
+.touch-ui .glyph.contact {
+  background: linear-gradient(#1a72ff, #21acff 53%, #67defa);
+}
+.touch-ui .glyph.theme {
+  background: linear-gradient(160deg, #6f859f, #324467 54%, #18264b);
+}
+.touch-ui .glyph.calendar {
+  font-size: calc(var(--icon) * 0.2);
+  line-height: 1.05;
+  color: #ff3526;
+}
+.touch-ui .glyph.calendar b {
+  font-size: 2.9em;
+  letter-spacing: -0.05em;
+  color: #111;
+  font-weight: 370;
+}
+.touch-ui .glyph.apps {
+  margin: 0;
+  background: #ffffffb0;
+}
+.touch-ui .dock,
+.touch-ui .find {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  color: white;
+  justify-content: center;
+  z-index: 3;
+}
+.touch-ui .dock {
+  bottom: 2.65%;
+  width: 92%;
+  height: clamp(82px, 11.25dvh, 104px);
+  border-radius: 12%/47%;
+  corner-shape: superellipse(1.36);
+  justify-content: space-between;
+  padding: 0 5.2%;
+  box-shadow:
+    inset 0 0 0 0.9px #ffffff99,
+    inset 0.5px 1.25px 1px #ffffffe6,
+    inset 0 -1px 1.5px #fff5,
+    0 6px 20px #0619201a;
+  backdrop-filter: blur(14px) saturate(1.7);
+  background: linear-gradient(148deg, #ffffff57, #e0f3ff33);
+}
+.touch-ui .dock .glyph {
+  box-shadow: 0 1px 4px #0316323b;
+}
+.touch-ui .find {
+  gap: 3px;
+  bottom: 17.75%;
+  padding: 0 14px;
+  line-height: 1;
+  border-radius: 22px;
+  background: #27394754;
+  font-size: 13px;
+  font-weight: 520;
+  text-shadow: 0 1px 4px #09264152;
+  box-shadow:
+    inset 0 0 0 0.7px #ffffff65,
+    0 2px 6px #00113214;
+  height: 34px;
+  min-width: 78px;
+}
+.touch-ui .find svg {
+  stroke-width: 2.7;
+}
+.touch-ui .pad .home {
+  inset: 9.4% 7.7% auto;
+}
+.touch-ui .pad .widgets {
+  grid-template-columns: 2fr 1fr 2fr;
+  gap: 6.75vw;
+}
+.touch-ui .pad .widget {
+  height: clamp(146px, 20.4dvh, 188px);
+  aspect-ratio: auto;
+  border-radius: 38px;
+}
+.touch-ui .pad .cal {
+  font-size: 12px;
+}
+.touch-ui .pad .month {
+  min-width: 158px;
+}
+.touch-ui .pad .logotype {
+  font-size: 59px;
+  left: -2%;
+  transform: rotate(-4deg);
+}
+.touch-ui .pad .logotype .bow {
+  width: 18%;
+  right: -10%;
+  top: -34%;
+  transform: rotate(20deg);
+}
+.touch-ui .pad .logotype svg {
+  width: 73%;
+  left: 24%;
+  bottom: -31%;
+}
+.touch-ui .pad .sign {
+  font-size: 14px;
+  margin-top: 24px;
+  letter-spacing: 0.15em;
+}
+.touch-ui .pad .paper {
+  background-size: 19px 19px;
+}
+.touch-ui .pad .latest {
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 21px;
+  color: white;
+  text-shadow: 0 1px 4px #1234;
+  isolation: isolate;
+}
+.touch-ui .latest b {
+  font-size: 21px;
+}
+.touch-ui .latest > span:last-child {
+  font-size: 13px;
+  font-weight: 500;
+}
+.touch-ui .latest .featurek {
+  position: absolute;
+  top: 17px;
+  left: 20px;
+  font-size: 13px;
+  background: #ffffffe0;
+  padding: 5px 10px;
+  border-radius: 36px;
+  color: #134565;
+  text-shadow: none;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 590;
+}
+.touch-ui .pad .apps:not(.glyph) {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
+  margin: 4.9dvh -3.3vw 0;
+}
+.touch-ui .pad .label {
+  font-size: 14px;
+}
+.touch-ui .pad .dock {
+  --icon: 58px;
+  width: max-content;
+  gap: 19px;
+  padding: 0 17px;
+  height: 85px;
+  border-radius: 34px;
+  bottom: 3%;
+}
+.touch-ui .pad .dock i {
+  height: 51%;
+  width: 1px;
+  background: #0d214f40;
+  box-shadow: 0.5px 0 #ffffff6b;
+}
+.touch-ui .pad .find {
+  bottom: 17%;
+}
+
+.touch-ui .phone .wall {
+  background-size: auto 110%;
+  background-position: 56.8% 0;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .touch-ui .phone .wall {
+    background-size: cover;
+    background-position: center;
+  }
+  .touch-ui .phone .home {
+    top: 5%;
+  }
+}
+[data-theme="ink"] .touch-ui .paper .logotype .bow {
+  filter: brightness(1.4);
+}
+/* Single column and reading controls */
+.touch-ui .page,
+.touch-ui .readerPane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--bg);
+}
+.touch-ui .page {
+  padding-top: var(--status);
+}
+.touch-ui .navBar,
+.touch-ui .strip {
+  flex: none;
+  justify-content: space-between;
+  padding: 3px 18px 5px;
+  gap: 12px;
+  height: 56px;
+  z-index: 1;
+}
+.touch-ui .circle,
+.touch-ui .capsule,
+.touch-ui .quiet,
+.touch-ui .pill {
+  border-radius: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.touch-ui .circle,
+.touch-ui .quiet {
+  width: 44px;
+  height: 44px;
+}
+.touch-ui .circle {
+  flex: none;
+  background: color-mix(in srgb, var(--glass) 76%, var(--bg));
+}
+.touch-ui .capsule {
+  padding: 0 3px;
+  gap: 0;
+}
+.touch-ui .quiet.active {
+  color: var(--blue);
+}
+.touch-ui .typeBtn {
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0;
+}
+.touch-ui .typeBtn small {
+  font-size: 12px;
+  font-weight: 600;
+}
+.touch-ui .authorBtn {
+  background: linear-gradient(
+    160deg,
+    var(--desk),
+    color-mix(in srgb, var(--accent) 55%, var(--bg))
+  );
+}
+.touch-ui .authorBtn .bow {
+  width: 32px;
+  transform: rotate(-13deg) translateY(6%);
+}
+.touch-ui .content {
+  flex: 1;
+  mask-image: linear-gradient(
+    transparent,
+    black 9px,
+    black calc(100% - 12px),
+    transparent
+  );
+}
+.touch-ui .feed {
+  padding: 10px 22px 122px;
+}
+.touch-ui .feed-title {
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.touch-ui .feed-title h1 {
+  font-size: 34px;
+  letter-spacing: -1.3px;
+  line-height: 1.3;
+}
+.touch-ui .feed-title span,
+.touch-ui .sample {
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.touch-ui .feature {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.touch-ui .picture {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 0.75px #1829520e;
+  display: block;
+  flex: none;
+  background-color: var(--desk);
+}
+.touch-ui .pic0 {
+  background-image: url("/mobile/ribbon.webp");
+}
+.touch-ui .pic1 {
+  background-image: url("/mobile/coast.webp");
+  background-position: 0 20%;
+  background-size: 170% auto;
+}
+.touch-ui .thumb.pic1 {
+  background-position: left top;
+  background-size: 225% auto;
+}
+.touch-ui .pic2 {
+  background-image: url("/mobile/coast.webp");
+  background-position: 55% 71%;
+}
+.touch-ui .hero {
+  width: 100%;
+  height: clamp(121px, 16.75dvh, 152px);
+  flex-shrink: 0;
+}
+.touch-ui .feature .hero {
+  height: clamp(140px, 19.7dvh, 182px);
+  margin-bottom: 10px;
+}
+.touch-ui .tagline {
+  font-weight: 600;
+  letter-spacing: 0;
+  font-size: 13px;
+  display: block;
+}
+.touch-ui .tag0 {
+  color: var(--blue);
+}
+.touch-ui .tag1 {
+  color: #a04fc5;
+}
+.touch-ui .tag2 {
+  color: #138354;
+}
+[data-theme="ink"] .touch-ui .tag1 {
+  color: #d695ff;
+}
+[data-theme="ink"] .touch-ui .tag2 {
+  color: #5edca7;
+}
+.touch-ui .feature b {
+  font-size: 24px;
+  letter-spacing: -0.75px;
+  line-height: 1.3;
+}
+.touch-ui .blurb {
+  display: block;
+  font-size: 15px;
+  line-height: 1.47;
+  color: var(--secondary);
+  font-weight: 400;
+}
+.touch-ui .feed h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+  margin-top: 23px;
+  border-top: 1px solid var(--sep);
+  padding-top: 18px;
+  margin-bottom: 4px;
+}
+.touch-ui .row {
+  width: 100%;
+  text-align: left;
+  gap: 13px;
+  position: relative;
+}
+.touch-ui .postRow {
+  padding: 14px 0;
+}
+.touch-ui .thumb {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  border-radius: 15px;
+}
+.touch-ui .postRow + .postRow:before,
+.touch-ui .tagsBox .row + .row:before {
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 88px;
+  right: 0;
+  height: 0.6px;
+  background: var(--sep);
+}
+.touch-ui .postRow > div {
+  flex: 1;
+  min-width: 0;
+}
+.touch-ui .postRow b {
+  display: block;
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  margin: 4px 0;
+}
+.touch-ui .postRow .blurb {
+  font-size: 13.5px;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.touch-ui .postRow > svg,
+.touch-ui .tagRow > svg {
+  color: var(--tertiary);
+}
+.touch-ui .shelf {
+  z-index: 2;
+  position: absolute;
+  inset-inline: 5%;
+  gap: 14px;
+  justify-content: center;
+  bottom: 36px;
+}
+.touch-ui .shelf:before {
+  content: "";
+  position: absolute;
+  bottom: -32px;
+  inset-inline: -7%;
+  height: 125%;
+  background: linear-gradient(transparent 0%, var(--bg) 75%);
+  z-index: -1;
+  pointer-events: none;
+}
+.touch-ui .tabbar {
+  display: flex;
+  flex: 1;
+  max-width: 310px;
+  border-radius: 42px;
+  padding: 5px;
+  height: 64px;
+}
+.touch-ui .tabbar a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  justify-content: center;
+  border-radius: 34px;
+  font-weight: 550;
+  font-size: 11px;
+}
+.touch-ui .tabbar a.active,
+.touch-ui .chosen,
+.touch-ui .current {
+  color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+}
+.touch-ui .shelf .circle {
+  width: 62px;
+  height: 62px;
+}
+.touch-ui .shelf .circle svg {
+  stroke-width: 2.2;
+}
+.touch-ui .empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  flex-direction: column;
+  font-size: 15px;
+  color: var(--secondary);
+  padding: clamp(38px, 12dvh, 110px) 18px;
+}
+.touch-ui .empty b {
+  color: var(--text);
+  font-size: 21px;
+}
+.touch-ui .link {
+  color: var(--blue);
+  font-weight: 520;
+  padding: 10px;
+}
+.touch-ui .count {
+  margin-left: auto;
+  color: var(--secondary);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.touch-ui .tagRow {
+  padding: 0 12px;
+  height: 50px;
+  font-size: 17px;
+}
+.touch-ui .tagsBox .row + .row:before {
+  left: 36px;
+}
+.touch-ui .disc {
+  height: 12px;
+  width: 12px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #008bf7;
+  margin: 0 4px;
+}
+.touch-ui .disc.cat1 {
+  background: #b96be0;
+}
+.touch-ui .disc.cat2 {
+  background: #34c779;
+}
+.touch-ui .articleBody {
+  max-width: 735px;
+  margin: 0 auto;
+  padding: 17px 23px 48px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.touch-ui .articleBody article > h1 {
+  font-size: clamp(24px, 7.15vw, 31px);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -0.9px;
+  text-wrap: balance;
+}
+.touch-ui .meta {
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--secondary);
+  margin: 14px 0 22px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.touch-ui .meta b {
+  font-size: 14.5px;
+  font-weight: 550;
+  color: var(--text);
+}
+.touch-ui .avatar {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--accent) 29%, var(--bg));
+  height: 27px;
+  width: 27px;
+  border-radius: 50%;
+}
+.touch-ui .avatar .bow {
+  width: 82%;
+  transform: rotate(-8deg) translateY(6%);
+}
+[data-theme="ink"] .touch-ui .hero,
+[data-theme="ink"] .touch-ui .thumb {
+  filter: brightness(0.78) saturate(0.89);
+}
+.touch-ui article {
+  font-size: var(--size);
+  line-height: 1.8;
+  letter-spacing: 0.025em;
+}
+.touch-ui article p {
+  margin: 18px 0;
+}
+.touch-ui .serif article p,
+.touch-ui .serif h1 {
+  font-family: Georgia, "Songti SC", STSong, serif;
+}
+.touch-ui article :not(pre) > code {
+  font: 500 0.84em/1.6 var(--mono);
+  padding: 2px 4px;
+  background: var(--tint);
+  border-radius: 5px;
+  color: var(--ink);
+}
+.touch-ui .codebox {
+  background: var(--tint);
+  border-radius: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 12px;
+  gap: 5px;
+}
+.touch-ui pre {
+  font: 500 13px/1.7 var(--mono);
+  letter-spacing: -0.3px;
+  padding: 4px 0 4px 3px;
+  color: var(--ink);
+  align-self: center;
+}
+.touch-ui pre b {
+  color: #9b43bf;
+}
+.touch-ui pre em {
+  color: #0c669b;
+  font-style: normal;
+}
+[data-theme="ink"] .touch-ui pre em {
+  color: #82d1ff;
+}
+[data-theme="ink"] .touch-ui pre b {
+  color: #dfa0ff;
+}
+.touch-ui .codebox .demo {
+  border-radius: 12px;
+  width: 33%;
+  display: grid;
+  place-items: center;
+  border: 1px dashed color-mix(in srgb, var(--strong) 60%, transparent);
+  background:
+    radial-gradient(var(--accent) 0.65px, transparent 0.85px) center/10px 10px,
+    var(--desk);
+  flex-shrink: 0;
+}
+.touch-ui .codebox .demo svg {
+  width: 66px;
+  max-width: 88%;
+  transform: translateY(7%);
+}
+.touch-ui .next {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  border-top: 0.6px solid var(--sep);
+  padding: 20px 0;
+  margin-top: 21px;
+}
+.touch-ui .next span {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.touch-ui .next b {
+  font-size: 15px;
+  font-weight: 560;
+}
+.touch-ui .next svg {
+  margin-left: auto;
+  color: var(--tertiary);
+}
+/* iPadOS */
+.touch-ui .workspace {
+  display: flex;
+  position: absolute;
+  inset: 5% 3.15% 15.5%;
+  box-shadow:
+    0 16px 54px #0013344a,
+    0 1px 6px #07173330;
+  overflow: hidden;
+  border-radius: 30px;
+  corner-shape: superellipse(1.45);
+  background: transparent;
+}
+.touch-ui .workspace.wide {
+  inset: 0;
+  border-radius: 0;
+  padding-top: var(--status);
+  background: var(--bg);
+}
+.touch-ui .side {
+  background: color-mix(in srgb, var(--desk) 78%, transparent);
+  backdrop-filter: blur(34px) saturate(1.65);
+  flex: none;
+  width: 20%;
+  box-shadow: inset 1px 1px 1px #ffffff52;
+  padding: 0 12px 20px;
+}
+.touch-ui .controls {
+  display: flex;
+  align-items: center;
+  height: 62px;
+  gap: 9px;
+  padding: 0 0 0 11px;
+}
+.touch-ui .controls .quiet {
+  margin-left: auto;
+}
+.touch-ui .controls :is(button, a):not(.quiet) {
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  box-shadow: inset 0 0 0 0.55px #282d3d13;
+  position: relative;
+}
+.touch-ui .controls :is(button, a):not(.quiet):before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.touch-ui .red {
+  background: #ff5e58;
+}
+.touch-ui .yellow {
+  background: #ffbe2c;
+}
+.touch-ui .green {
+  background: #29c842;
+}
+.touch-ui .logoLine {
+  font: italic 700 31px/1.1 var(--display);
+  letter-spacing: -1.3px;
+  gap: 5px;
+  padding-left: 12px;
+  margin: 9px 0 23px;
+  color: var(--ink);
+}
+.touch-ui .logoLine .bow {
+  width: 34px;
+  transform: rotate(17deg);
+}
+.touch-ui .side .row {
+  font-size: 16px;
+  min-height: 43px;
+  height: auto;
+  padding: 9px 12px;
+  gap: 10px;
+  border-radius: 15px;
+}
+.touch-ui .side .row > svg {
+  color: var(--blue);
+}
+.touch-ui .side .tagRow > svg {
+  display: none;
+}
+.touch-ui .side .count {
+  font-size: 14px;
+  color: inherit;
+  opacity: 0.7;
+}
+.touch-ui .side .chosen,
+.touch-ui .padlist .current {
+  font-weight: 550;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
+.touch-ui .side h3 {
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 600;
+  color: var(--secondary);
+  margin: 25px 0 6px;
+  padding: 0 13px;
+}
+.touch-ui .column {
+  width: 25.7%;
+  background: var(--bg);
+  border-right: 0.7px solid var(--sep);
+  display: flex;
+  flex-direction: column;
+  flex: none;
+}
+.touch-ui .noSide .column {
+  width: 28%;
+}
+.touch-ui .strip {
+  height: 70px;
+  padding: 7px 16px 6px 23px;
+  gap: 8px;
+}
+.touch-ui .strip b {
+  margin-right: auto;
+  font-size: 23px;
+  letter-spacing: -0.8px;
+}
+.touch-ui .padlist {
+  padding: 0 12px 16px;
+}
+.touch-ui .sample {
+  display: block;
+  padding: 3px 12px 11px;
+}
+.touch-ui .padlist .postRow {
+  padding: 16px 13px;
+  border-radius: 17px;
+}
+.touch-ui .padlist .postRow.current:before,
+.touch-ui .padlist .postRow.current + .postRow:before {
+  display: none;
+}
+.touch-ui .padlist .postRow.current b {
+  color: var(--text);
+}
+.touch-ui .padlist .postRow b {
+  font-weight: 590;
+  font-size: 17px;
+  letter-spacing: -0.6px;
+  line-height: 1.36;
+  margin: 5px 0;
+}
+.touch-ui .padlist .blurb {
+  font-size: 14px;
+}
+.touch-ui .padlist .postRow:before {
+  left: 12px;
+  right: 12px;
+}
+.touch-ui .noSaved {
+  font-size: 14px;
+  padding: 20px 12px;
+  color: var(--secondary);
+}
+.touch-ui .readerPane {
+  flex: 1;
+  min-width: 0;
+}
+.touch-ui .readerPane .navBar {
+  padding: 10px 21px;
+  height: 69px;
+}
+.touch-ui .pad .articleBody {
+  padding: 9px 6.4% 35px;
+  max-width: 840px;
+  padding-bottom: 0;
+}
+.touch-ui .pad .articleBody article > h1 {
+  font-size: 31px;
+}
+.touch-ui .pad .meta {
+  margin: 11px 0 16px;
+}
+.touch-ui .pad .hero {
+  height: clamp(135px, 18dvh, 190px);
+}
+.touch-ui .pad article {
+  line-height: 1.75;
+}
+.touch-ui .pad article p {
+  margin: 14px 0;
+}
+.touch-ui .pad pre {
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 3px 8px;
+}
+.touch-ui .pad .codebox .demo {
+  width: 40%;
+}
+.touch-ui .pad .next {
+  margin-top: 15px;
+  padding: 12px 0;
+}
+.touch-ui .pad .codebox {
+  padding: 11px 13px;
+}
+.touch-ui .focus .hero,
+.touch-ui .noSide .hero {
+  height: 22.5dvh;
+}
+.touch-ui .handle {
+  position: absolute;
+  bottom: 6px;
+  right: 6px;
+  height: 22px;
+  width: 22px;
+  border-right: 4px solid var(--text);
+  border-bottom: 4px solid var(--text);
+  border-bottom-right-radius: 28px;
+}
+.touch-ui .pad .galleryList .hero {
+  height: 155px;
+}
+.touch-ui .phone .tabbar,
+.touch-ui .phone .shelf .circle {
+  box-shadow:
+    var(--edgeLight),
+    inset 0 0 0 0.7px var(--sep),
+    0 4px 24px #1323401c;
+}
+.touch-ui .pad .side {
+  border-right: 0.6px solid var(--sep);
+}
+.touch-ui .shade {
+  inset: 0;
+  background: #0c162845;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 7;
+  color: var(--text);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  position: fixed;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+}
+.touch-ui .sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: calc(100% - 20px);
+  max-height: 82%;
+  margin-bottom: 12px;
+  padding: 16px 22px 32px;
+  border-radius: 36px;
+  corner-shape: superellipse(1.35);
+  background: color-mix(in srgb, var(--bg) 44%, var(--glass));
+  box-shadow:
+    var(--edgeLight),
+    0 6px 44px #0210262e;
+  backdrop-filter: blur(33px) saturate(1.55);
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+}
+.touch-ui .sheet:before {
+  display: block;
+  content: "";
+  width: 36px;
+  height: 5px;
+  position: absolute;
+  top: 8px;
+  left: calc(50% - 18px);
+  background: var(--tertiary);
+  opacity: 0.6;
+  border-radius: 4px;
+}
+.touch-ui .headerStrip {
+  justify-content: space-between;
+  min-height: 50px;
+  gap: 10px;
+  flex: none;
+}
+.touch-ui .headerStrip h2 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+.touch-ui .headerStrip .circle {
+  width: 36px;
+  height: 36px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  box-shadow: none;
+}
+.touch-ui .settings {
+  justify-content: space-between;
+  height: 64px;
+  font-weight: 550;
+}
+.touch-ui .settings + .settings {
+  border-top: 0.6px solid var(--sep);
+}
+.touch-ui .settings > div {
+  display: flex;
+  align-items: center;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-radius: 24px;
+  padding: 3px;
+  min-width: 196px;
+}
+.touch-ui .settings button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  height: 36px;
+  text-align: center;
+  border-radius: 20px;
+  font-size: 15px;
+}
+.touch-ui .settings button.on {
+  background: color-mix(in srgb, var(--bg) 96%, var(--text));
+  box-shadow: 0 2px 7px #0000001c;
+}
+.touch-ui .settings b {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--secondary);
+}
+.touch-ui .settings .bigA {
+  font-size: 21px;
+}
+.touch-ui .settings .smallA {
+  font-size: 14px;
+}
+.touch-ui .pad .shade {
+  justify-content: center;
+}
+.touch-ui .pad .sheet {
+  max-width: 480px;
+  padding: 18px 24px 26px;
+}
+.touch-ui .pad .sheet:before {
+  display: none;
+}
+.touch-ui .pad .typeSheet {
+  position: absolute;
+  right: 5.7%;
+  top: 13%;
+  width: 360px;
+}
+.touch-ui .pad .wide + .shade .typeSheet {
+  top: 10%;
+  right: 2%;
+}
+.touch-ui .action,
+.touch-ui .faq {
+  width: 100%;
+  color: var(--blue);
+  font-weight: 520;
+  padding: 13px 22px;
+  margin: 10px auto 5px;
+}
+.touch-ui .field,
+.touch-ui .menuItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 2px;
+  border-bottom: 0.7px solid var(--sep);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.touch-ui .menuItem b {
+  font-weight: 540;
+  flex: 1;
+}
+.touch-ui .menuItem .count {
+  font-size: 12px;
+}
+.touch-ui .menuItem svg:first-child {
+  color: var(--blue);
+}
+.touch-ui .menuItem svg:last-child {
+  color: var(--tertiary);
+}
+.touch-ui .menuItem .glyph {
+  --icon: 40px;
+}
+.touch-ui .note {
+  font-size: 15px;
+  line-height: 1.7;
+  padding: 10px 0 16px;
+  color: var(--secondary);
+}
+.touch-ui .detail .cal {
+  height: 265px;
+  width: 100%;
+  font-size: 16px;
+}
+.touch-ui .detail .today:after {
+  width: 33px;
+}
+.touch-ui .galleryList a {
+  width: 100%;
+  display: grid;
+  gap: 9px;
+  padding: 14px 0;
+}
+.touch-ui .appgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  --icon: 55px;
+  gap: 18px 6px;
+  padding: 15px 0;
+}
+.touch-ui .appgrid .label {
+  color: var(--text);
+  text-shadow: none;
+  font-weight: 500;
+}
+.touch-ui .qa {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.touch-ui .qa p {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: 20px;
+  background: var(--tint);
+  line-height: 1.5;
+}
+.touch-ui .qa .userQ {
+  align-self: flex-end;
+  background: var(--blue);
+  color: var(--bg);
+}
+.touch-ui .searchLayer {
+  backdrop-filter: blur(24px) saturate(1.4);
+  background: #03183469;
+}
+.touch-ui .spot {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding-top: calc(var(--status) + 4px);
+}
+.touch-ui .found {
+  padding: 0 18px 16px;
+  flex: 1;
+  mask-image: linear-gradient(
+    transparent,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent
+  );
+}
+.touch-ui .found h3 {
+  font-size: 16px;
+  color: white;
+  margin: 17px 12px 8px;
+  font-weight: 610;
+  letter-spacing: 0;
+  text-shadow: 0 2px 6px #06204833;
+}
+.touch-ui .found .glass {
+  border-radius: 24px;
+  overflow: hidden;
+}
+.touch-ui .hits {
+  padding: 1px 14px;
+}
+.touch-ui .result {
+  width: 100%;
+  gap: 13px;
+  padding: 13px 0;
+  --icon: 46px;
+}
+.touch-ui .result + .result {
+  border-top: 0.5px solid var(--sep);
+}
+.touch-ui .result > div:not(.picture) {
+  flex: 1;
+}
+.touch-ui .result strong {
+  font-size: 16px;
+  display: block;
+  line-height: 1.4;
+  font-weight: 590;
+}
+.touch-ui .result > div span {
+  font-size: 13px;
+  color: var(--secondary);
+  display: block;
+  margin-top: 3px;
+}
+.touch-ui .result .thumb {
+  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+}
+.touch-ui .result > svg {
+  opacity: 0.48;
+}
+.touch-ui .zero {
+  margin-top: 30px;
+  text-align: center;
+  padding: 40px 0;
+}
+.touch-ui .bar {
+  padding: 12px 16px 14px;
+  gap: 10px;
+}
+.touch-ui .searchbox {
+  flex: 1;
+  border-radius: 33px;
+  height: 54px;
+  padding: 0 6px 0 17px;
+  gap: 10px;
+  min-width: 0;
+}
+.touch-ui .searchbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  cursor: text;
+  outline: none;
+  font-size: 18px;
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  caret-color: var(--blue);
+}
+.touch-ui .searchbox input::placeholder {
+  color: var(--secondary);
+  opacity: 0.8;
+}
+.touch-ui .searchbox .quiet {
+  opacity: 0.62;
+}
+.touch-ui .bar .circle {
+  height: 53px;
+  width: 53px;
+}
+.touch-ui .pad .spot {
+  max-width: 630px;
+  max-height: 640px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding-top: 0;
+}
+.touch-ui .pad .bar {
+  padding-inline: 18px;
+  gap: 12px;
+}
+@media (max-height: 790px) {
+  .touch-ui .phone .home {
+    top: 9%;
+  }
+  .touch-ui .phone .apps {
+    margin-top: 2.3dvh;
+    row-gap: 1.8dvh;
+  }
+  .touch-ui .feed h2 {
+    margin-top: 16px;
+    padding-top: 13px;
+  }
+  .touch-ui .postRow {
+    padding: 10px 0;
+  }
+  .touch-ui .phone .feed {
+    padding-top: 5px;
+  }
+  .touch-ui .phone article p {
+    margin: 14px 0;
+  }
+  .touch-ui .phone .hero {
+    height: 15.5dvh;
+  }
+  .touch-ui .phone .cal {
+    font-size: 10px;
+  }
+  .touch-ui .phone .find {
+    bottom: 17%;
+  }
+}
+@media (max-width: 380px) {
+  .touch-ui .phone .home {
+    inset-inline: 7.4%;
+  }
+  .touch-ui .phone .cal {
+    font-size: 9.8px;
+  }
+  .touch-ui .phone .logotype {
+    font-size: 11.2vw;
+  }
+  .touch-ui .phone .label {
+    font-size: 12px;
+  }
+  .touch-ui .phone .postRow .blurb {
+    font-size: 12.2px;
+  }
+  .touch-ui .phone article pre {
+    font-size: 11px;
+  }
+  .touch-ui .phone .meta {
+    gap: 7px;
+  }
+  .touch-ui .phone .articleBody {
+    padding-inline: 18px;
+  }
+  .touch-ui .phone .postRow {
+    gap: 10px;
+  }
+  .touch-ui .phone .thumb {
+    width: 61px;
+    height: 61px;
+  }
+}
+@media (max-width: 1030px) {
+  .touch-ui .pad .home {
+    inset-inline: 5%;
+  }
+  .touch-ui .pad .side {
+    width: 208px;
+  }
+  .touch-ui .pad .column {
+    width: 235px;
+  }
+  .touch-ui .pad .workspace:not(.noSide) .strip {
+    padding-inline: 8px;
+  }
+  .touch-ui .pad .strip b {
+    font-size: 19px;
+  }
+  .touch-ui .pad .widgets {
+    gap: 3vw;
+  }
+  .touch-ui .pad .logotype {
+    font-size: 42px;
+  }
+  .touch-ui .pad .widget {
+    height: 155px;
+  }
+  .touch-ui .pad .latest b {
+    font-size: 17px;
+  }
+}
+@media (orientation: portrait) {
+  .touch-ui .pad .wall {
+    background-position: 55% top;
+  }
+  .touch-ui .pad .workspace {
+    bottom: 12%;
+  }
+  .touch-ui .pad .hero {
+    height: 165px;
+  }
+  .touch-ui .pad .articleBody {
+    padding-inline: 5%;
+  }
+  .touch-ui .pad .widget {
+    height: 149px;
+  }
+  .touch-ui .pad .find {
+    bottom: 13%;
+  }
+  .touch-ui .pad .dock {
+    gap: 12px;
+    --icon: 53px;
+  }
+  .touch-ui .pad .apps:not(.glyph) {
+    margin-top: 5.5dvh;
+  }
+  .touch-ui .pad .appname {
+    display: none;
+  }
+}
+
+.touch-ui .homebar,
+.touch-ui .pad .homebar {
+  height: 44px;
+  align-items: end;
+  padding-bottom: 10px;
+  pointer-events: none;
+}
+.touch-ui .find:after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.touch-ui .pad .controls :is(button, a):not(.quiet) {
+  height: 36px;
+  box-shadow: none;
+  background: none;
+  width: 32px;
+}
+.touch-ui .pad .controls :is(button, a):not(.quiet):before {
+  inset: 50% auto auto 50%;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.touch-ui .red:before {
+  background: #ff5e58;
+}
+.touch-ui .yellow:before {
+  background: #ffbe2c;
+}
+.touch-ui .green:before {
+  background: #29c842;
+}
+.touch-ui .pad .controls {
+  gap: 0;
+  padding-left: 5px;
+}
+.touch-ui .pad .handle {
+  height: 36px;
+  width: 36px;
+  border: 0;
+}
+.touch-ui .pad .handle:before {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  content: "";
+  border-right: 4px solid var(--text);
+  border-bottom: 4px solid var(--text);
+  border-bottom-right-radius: 30px;
+}
+.touch-ui .pad .latest b {
+  font-size: 20px;
+}
+.touch-ui .pad .latest .featurek {
+  left: 16px;
+  top: 13px;
+}
+@media (orientation: portrait) {
+  .touch-ui .pad .latest b {
+    font-size: 17px;
+  }
+  .touch-ui .pad .latest .featurek {
+    top: 7px;
+    left: 10px;
+  }
+  .touch-ui .pad .wide {
+    bottom: 0;
+  }
+  .touch-ui .pad .noSide .column {
+    width: 32%;
+  }
+  .touch-ui .pad .hero {
+    height: 187px;
+  }
+  .touch-ui .pad .side {
+    padding-top: 0;
+  }
+  .touch-ui .pad .strip b {
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .touch-ui .pad .strip {
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .touch-ui .pad .noSide .strip .circle:first-child {
+    box-shadow: none;
+  }
+  .touch-ui .pad .padlist .postRow b {
+    font-size: 16.5px;
+  }
+  .touch-ui .pad .padlist .postRow {
+    padding-block: 20px;
+  }
+  .touch-ui .pad .padlist .postRow .blurb {
+    min-height: 40px;
+  }
+  .touch-ui .pad .articleBody {
+    padding-top: 25px;
+  }
+  .touch-ui .pad .meta {
+    margin: 18px 0 27px;
+  }
+  .touch-ui .pad article {
+    line-height: 1.9;
+  }
+  .touch-ui .pad article p {
+    margin: 23px 0;
+  }
+  .touch-ui .pad .codebox {
+    padding: 16px 14px;
+  }
+  .touch-ui .pad .codebox pre {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .touch-ui .pad .next {
+    margin-top: 30px;
+    padding: 21px 0;
+  }
+  .touch-ui .pad .focus .articleBody {
+    padding: 55px 9% 38px;
+  }
+  .touch-ui .pad .focus .articleBody article > h1 {
+    font-size: 39px;
+  }
+  .touch-ui .pad .focus .hero {
+    height: 255px;
+  }
+  .touch-ui .pad .focus .meta {
+    margin: 24px 0 32px;
+  }
+  .touch-ui .pad .focus article p {
+    margin: 30px 0;
+  }
+  .touch-ui .pad .focus .codebox pre {
+    font-size: 17px;
+  }
+  .touch-ui .pad .focus .codebox {
+    padding: 23px;
+  }
+  .touch-ui .pad .focus .codebox .demo svg {
+    width: 106px;
+  }
+  .touch-ui .pad .focus .next {
+    margin-top: 37px;
+  }
+  .touch-ui .pad .dock {
+    bottom: 3.25%;
+  }
+}
+
+/* Native browser insets and real article content */
+.touch-ui .bow {
+  display: block;
+  aspect-ratio: 1;
+  background: url("/bow.svg") center/contain no-repeat;
+}
+.touch-ui .status .time {
+  white-space: nowrap;
+}
+.touch-ui .pad .latest .picture,
+.touch-ui .pad .latest:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  z-index: -2;
+}
+.touch-ui .pad .latest .pic0 {
+  background-size: 100% auto;
+  background-position: center -4px;
+  background-color: #fcfaf2;
+}
+.touch-ui .pad .latest:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #122d49fa, #1e3b59c9 30%, transparent 60%);
+}
+.touch-ui .pad .latest b,
+.touch-ui .strip b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.touch-ui .feature,
+.touch-ui .next,
+.touch-ui .result,
+.touch-ui .postRow,
+.touch-ui .row,
+.touch-ui .tagsBox,
+.touch-ui .articleBody,
+.touch-ui .panel,
+.touch-ui .sheet {
+  overflow-wrap: anywhere;
+}
+.touch-ui .row > svg,
+.touch-ui .navBar svg,
+.touch-ui .searchbox svg,
+.touch-ui .result > svg {
+  flex: none;
+}
+.touch-ui .result div {
+  min-width: 0;
+}
+.touch-ui .meta :is(a, time, span:not(.avatar)):before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  background: var(--tertiary);
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 10px;
+}
+.touch-ui article > h1,
+.touch-ui .panel h1,
+.touch-ui .feed h1,
+.touch-ui .feed h2,
+.touch-ui .headerStrip h2 {
+  font-weight: 700;
+}
+.touch-ui article > h1 {
+  letter-spacing: -0.9px;
+}
+.touch-ui article .cover {
+  width: 100%;
+  height: auto;
+  max-height: 36dvh;
+  object-fit: cover;
+  border-radius: 18px;
+}
+.touch-ui article footer,
+.touch-ui .panel {
+  padding: 24px 0;
+}
+.touch-ui article footer a,
+.touch-ui .panel a,
+.touch-ui .panel button {
+  color: var(--blue);
+  display: inline-flex;
+  margin-right: 14px;
+  padding: 10px 0;
+  font-weight: 550;
+}
+.touch-ui article .notion :is(h1, h2, h3) {
+  line-height: 1.4;
+  font-weight: 650;
+  margin: 1.3em 0 0.45em;
+  letter-spacing: 0;
+}
+.touch-ui .notion p {
+  white-space: pre-wrap;
+}
+.touch-ui .notion a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.touch-ui .notion pre,
+.touch-ui .notion .bg-paper-secondary {
+  background: var(--tint);
+  border-color: var(--sep);
+}
+.touch-ui .notion pre {
+  padding: 16px;
+  overflow: auto;
+}
+.touch-ui .notion img {
+  max-width: 100%;
+  height: auto;
+}
+.touch-ui .codebox pre {
+  overflow: auto;
+  min-width: 0;
+}
+.touch-ui .codebox code {
+  font: inherit;
+}
+.touch-ui .chips {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.touch-ui .side h3,
+.touch-ui .side .count,
+.touch-ui .tagRow {
+  overflow-wrap: anywhere;
+}
+.touch-ui .workspace.compact .side {
+  width: clamp(205px, 28vw, 240px);
+}
+.touch-ui .workspace.compact .strip {
+  padding-inline: 7px;
+  gap: 4px;
+}
+.touch-ui .workspace.compact .strip b {
+  font-size: 18px;
+}
+.touch-ui .workspace.compact .column {
+  width: max(225px, 31%);
+}
+.touch-ui .column .postRow {
+  padding-inline: 10px;
+}
+.touch-ui .shade::backdrop {
+  background: transparent;
+}
+.touch-ui .settings button:disabled {
+  opacity: 0.4;
+}
+.touch-ui .menuItem[aria-expanded="true"] svg:last-child {
+  transform: rotate(90deg);
+}
+.touch-ui .bio p,
+.touch-ui .note p {
+  margin: 12px 0;
+  line-height: 1.75;
+}
+.touch-ui .bio {
+  font-size: 17px;
+}
+.touch-ui .searchbox input::-webkit-search-cancel-button {
+  display: none;
+}
+.touch-ui .searchLayer .bar {
+  flex: none;
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+.touch-ui .searchLayer .spot {
+  min-height: 0;
+}
+.touch-ui .pad .shade.slidesSheet,
+.touch-ui .shade .slidesSheet {
+  width: 96%;
+  max-width: 1060px;
+  height: 90%;
+  max-height: 90%;
+  padding: 12px;
+}
+.touch-ui .slidesSheet .headerStrip {
+  padding-inline: 12px;
+}
+.touch-ui .slidesSheet .detail {
+  display: flex;
+  flex: 1;
+  border-radius: 23px;
+}
+.touch-ui
+  .phone
+  .slidesSheet
+  :is(
+    .cdp-ppt-brand,
+    .cdp-ppt-center-title,
+    .cdp-ppt-sidebar,
+    .cdp-ppt-status
+  ) {
+  display: none;
+}
+.touch-ui .phone .slidesSheet .cdp-ppt-actions {
+  width: 100%;
+  justify-content: space-between;
+}
+.touch-ui .phone .slidesSheet .cdp-ppt-library-grid {
+  grid-template-columns: 1fr;
+}
+.touch-ui .phone .dock {
+  bottom: max(2.65%, env(safe-area-inset-bottom));
+}
+.touch-ui .phone .find {
+  bottom: max(17.75%, calc(env(safe-area-inset-bottom) + 111px));
+}
+.touch-ui .phone .shelf {
+  bottom: max(36px, env(safe-area-inset-bottom));
+}
+.touch-ui .phone .home {
+  top: max(9.8%, calc(var(--status) + 6px));
+}
+.touch-ui .phone {
+  --status: max(60px, env(safe-area-inset-top));
+}
+@supports (-webkit-touch-callout: none) {
+  .touch-ui .status {
+    visibility: hidden;
+  }
+  .touch-ui .phone,
+  .touch-ui .pad {
+    --status: max(12px, env(safe-area-inset-top));
+  }
+  .touch-ui .homebar:after {
+    opacity: 0.45;
+  }
+}
+@media (max-height: 735px) and (orientation: portrait) {
+  .touch-ui .phone .home {
+    top: var(--status);
+    inset-inline: 9%;
+  }
+  .touch-ui .phone .apps {
+    margin-top: 14px;
+    row-gap: 14px;
+  }
+  .touch-ui .phone .widget {
+    max-width: 144px;
+  }
+  .touch-ui .phone .logotype {
+    font-size: min(11vw, 42px);
+  }
+  .touch-ui .phone .sign {
+    font-size: 10px;
+  }
+  .touch-ui .phone .appbutton .glyph {
+    width: min(15vw, 56px);
+    height: min(15vw, 56px);
+  }
+  .touch-ui .phone .find {
+    bottom: calc(max(2.65%, env(safe-area-inset-bottom)) + 96px);
+  }
+}
+@media (max-height: 550px) and (orientation: portrait) {
+  .touch-ui .phone .home {
+    top: calc(var(--status) + 4px);
+  }
+  .touch-ui .phone .widgets {
+    gap: 12px;
+  }
+  .touch-ui .phone .widget {
+    max-width: 104px;
+    border-radius: 22px;
+  }
+  .touch-ui .phone .logotype {
+    font-size: min(11vw, 36px);
+  }
+  .touch-ui .phone .sign {
+    margin-top: 8%;
+    font-size: 9px;
+  }
+  .touch-ui .phone .apps {
+    margin-top: 9px;
+    row-gap: 8px;
+  }
+  .touch-ui .phone .appbutton .glyph {
+    width: min(13.2vw, 42px);
+    height: min(13.2vw, 42px);
+  }
+  .touch-ui .phone .appbutton {
+    gap: 2px;
+  }
+  .touch-ui .phone .label {
+    font-size: 10px;
+    line-height: 12px;
+  }
+  .touch-ui .phone .find {
+    bottom: calc(max(2.65%, env(safe-area-inset-bottom)) + 78px);
+  }
+}
+@media (min-width: 480px) and (orientation: portrait) {
+  .touch-ui .phone .home,
+  .touch-ui .phone .dock {
+    max-width: 435px;
+    margin: auto;
+  }
+  .touch-ui .phone .dock {
+    padding-inline: 26px;
+  }
+  .touch-ui .phone .island {
+    max-width: 136px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .touch-ui .phone {
+    --status: 6px;
+    --icon: clamp(36px, 12dvh, 55px);
+  }
+  .touch-ui .phone .status {
+    display: none;
+  }
+  .touch-ui .phone .home {
+    inset: 5% max(6%, env(safe-area-inset-right)) auto
+      max(6%, env(safe-area-inset-left));
+    display: grid;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 5vw;
+    align-items: center;
+  }
+  .touch-ui .phone .widgets {
+    gap: 2vw;
+  }
+  .touch-ui .phone .widget {
+    max-width: 154px;
+  }
+  .touch-ui .phone .apps {
+    gap: 2dvh 1vw;
+    margin: 0;
+  }
+  .touch-ui .phone .logotype {
+    font-size: 5vw;
+  }
+  .touch-ui .phone .sign {
+    font-size: 1.2vw;
+  }
+  .touch-ui .phone .cal {
+    font-size: 1.1vw;
+  }
+  .touch-ui .phone .label {
+    font-size: 11px;
+  }
+  .touch-ui .phone .find {
+    bottom: 30%;
+  }
+  .touch-ui .phone .dock {
+    bottom: 5%;
+    width: 52%;
+    height: 21%;
+    padding-inline: 4%;
+  }
+  .touch-ui .phone .homebar {
+    height: 18px;
+    padding-bottom: 4px;
+  }
+  .touch-ui .phone .shelf {
+    width: 340px;
+    max-width: 65%;
+    margin: auto;
+    bottom: 20px;
+  }
+  .touch-ui .phone .page {
+    padding-inline: max(16px, env(safe-area-inset-left));
+  }
+  .touch-ui .phone .feed {
+    padding-top: 0;
+  }
+  .touch-ui .phone .hero {
+    height: 155px;
+  }
+  .touch-ui .phone .sheet {
+    max-height: 94%;
+    padding: 10px 24px 20px;
+    max-width: 560px;
+  }
+}
+@media (max-height: 718px) {
+  .touch-ui .pad .dock {
+    --icon: 47px;
+    height: 70px;
+    gap: 14px;
+  }
+  .touch-ui .pad .home {
+    top: 6%;
+  }
+  .touch-ui .pad .find {
+    bottom: 18%;
+  }
+  .touch-ui .pad .workspace:not(.wide) {
+    bottom: 17%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .touch-ui .sheet,
+  .touch-ui .spot,
+  .touch-ui .page,
+  .touch-ui .workspace,
+  .touch-ui .articleBody {
+    animation: touch-open 0.22s var(--e);
+  }
+}
+@keyframes touch-open {
+  from {
+    opacity: 0.6;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

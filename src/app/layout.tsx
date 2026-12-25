@@ -1,9 +1,15 @@
 import "~/styles/globals.css";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import MainLayout from "~/components/layout/MainLayout";
 import "~/styles/coquette.css";
 
 export const revalidate = 86400;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: { default: "Lyle 的随笔涂鸦", template: "%s | Lyle 的博客" },
