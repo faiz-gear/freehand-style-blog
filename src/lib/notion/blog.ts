@@ -93,6 +93,7 @@ function convertNotionPageToBlogPost(
     date: extractDate(properties.date as NotionProperty),
     summary: extractPlainText(properties.summary as NotionProperty),
     tags: extractMultiSelect(properties.tags as NotionProperty),
+    coverImage: extractUrl(properties.coverImage as NotionProperty),
     status: "Published" as const,
   };
 }
@@ -162,7 +163,6 @@ export const getBlogPostBySlug = cache(
     return {
       ...convertNotionPageToBlogPost(page),
       content: await getPageBlocks(page.id),
-      coverImage: extractUrl(page.properties.coverImage as NotionProperty),
       author: {
         name: extractPlainText(page.properties.Author as NotionProperty),
         avatarUrl: extractUrl(page.properties.AuthorAvatar as NotionProperty),
