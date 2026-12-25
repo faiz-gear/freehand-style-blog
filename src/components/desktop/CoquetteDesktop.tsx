@@ -42,6 +42,7 @@ import {
 import { useMusicBox } from "./useMusicBox";
 import { windowTitle } from "./navigation";
 import { ThemeSwitch } from "./ThemeSwitch";
+import { site } from "~/lib/profile";
 export default function CoquetteDesktopPortfolio({
   children,
   folders: foldersIn,
@@ -57,10 +58,10 @@ export default function CoquetteDesktopPortfolio({
   folders: DesktopFolder[];
   initialDate: [number, number, number];
 }) {
-  const name = "Lyle Lu";
+  const name = site.name;
   const aboutIcon = { x: 12.5, y: 24, label: "关于我" };
   const contactIcon = { x: 76, y: 80, label: "联系我" };
-  const availability = "欢迎聊聊编程、设计和生活";
+  const availability = site.availability;
   const song = { title: "ribbon waltz", artist: "music box · made in code" };
   const path = usePathname();
   const router = useRouter();
@@ -691,9 +692,9 @@ export default function CoquetteDesktopPortfolio({
       <div className="cdp-surface" onPointerDown={surfaceDown} />
 
       <h1 className="cdp-hello">
-        <span className="cdp-eyebrow">编程、设计与生活</span>
+        <span className="cdp-eyebrow">{site.slogan}</span>
         <span className="cdp-headline">
-          <span className="blog-wordmark">Lyle’s Blog</span>
+          <span className="blog-wordmark">{site.wordmark}</span>
           <svg
             viewBox="0 0 40 28"
             className="cdp-svg cdp-hello-bow"

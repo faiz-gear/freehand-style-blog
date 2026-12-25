@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { site } from "~/lib/profile";
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -395,7 +396,7 @@ export function TabletLibrary({
               {toggle}
             </div>
             <Link href="/" className="logoLine">
-              Lyle’s Blog
+              {site.wordmark}
               <Bow />
             </Link>
             <nav>

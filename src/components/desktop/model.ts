@@ -1,5 +1,6 @@
 // Adapted from Coquette Desktop Portfolio by Kedhareswer Naidu (MIT, see LICENSE).
 import type { useMusicBox } from "./useMusicBox";
+import { site } from "~/lib/profile";
 /* ------------------------------------------------------------------ types */
 
 export type DesktopProject = {
@@ -286,9 +287,9 @@ export type Ctx = {
 };
 
 export const SIZES: { [K in Kind]: { w: number; h: number; title: string } } = {
-  reader: { w: 760, h: 570, title: "随笔涂鸦" },
+  reader: { w: 760, h: 570, title: site.shortTitle },
   finder: { w: 600, h: 380, title: "Finder" },
-  about: { w: 480, h: 340, title: "About Me" },
+  about: { w: 500, h: 380, title: "About Me" },
   contact: { w: 460, h: 400, title: "New Message" },
   calendar: { w: 300, h: 360, title: "Calendar" },
   messages: { w: 360, h: 440, title: "Messages" },

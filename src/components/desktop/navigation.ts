@@ -1,3 +1,5 @@
+import { site } from "~/lib/profile";
+
 export const files = [
   { title: "关于我", href: "/about" },
   { title: "博客文章", href: "/blog" },
@@ -9,7 +11,7 @@ export const files = [
 ] as const;
 
 export function windowTitle(path: string) {
-  if (path.startsWith("/blog/")) return "随笔涂鸦";
+  if (path.startsWith("/blog/")) return site.shortTitle;
   if (path.startsWith("/tags/")) return "文章标签";
-  return files.find((file) => file.href === path)?.title ?? "Lyle 的博客";
+  return files.find((file) => file.href === path)?.title ?? site.title;
 }

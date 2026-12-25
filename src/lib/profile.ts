@@ -85,21 +85,51 @@ export const groups = [
   },
 ];
 
+export const site = {
+  name: "Lyle Lu",
+  handle: "LowVRAM_Genius",
+  title: "Lyle 的碳基日志",
+  shortTitle: "碳基日志",
+  titleTemplate: "%s | Lyle 的碳基日志",
+  wordmark: "Lyle’s Log",
+  wordmarkLines: ["Lyle’s", "Log"] as const,
+  slogan: "碳基端侧推理器 · Building with agents, workflows & code",
+  shortSlogan: "20W 碳基端侧推理器",
+  description:
+    "Lyle（LowVRAM_Genius）的碳基日志——AI-native developer，用 agents、workflows 与代码构建系统，也记录产品思考与生活。",
+  aboutTitle: "嗨，我是 Lyle Lu",
+  aboutDescription:
+    "关于 Lyle：写代码、搭机器人系统、折腾 AI 工作流，也打球和看动漫。",
+  availability: "欢迎聊聊 AI、写代码、系统和生活",
+  mailSubject: "Hello from Lyle’s Log",
+} as const;
+
 export const contacts = [
   ["电子邮箱", "luyao9637@gmail.com", "mailto:luyao9637@gmail.com"],
   ["GitHub", "@faiz-gear", "https://github.com/faiz-gear"],
-  ["Twitter", "@luyao9637", "https://twitter.com/luyao9637"],
+  ["Twitter", "@luyao9637", "https://x.com/luyao9637"],
 ] as const;
 
 export const biography = [
-  "我在制造业做前端工程师，喜欢试用各种实用的软件，也喜欢自己动手搭建网站。",
-  "小时候我想当医生，大学读的却是电子商务。后来我选择了写代码，很庆幸这份工作让我有机会不断接触新事物。还有一件值得骄傲的事，我已经能用 CSS 成功地把一个元素居中了。",
-  "最近我在探索大语言模型、RAG 和 Agent。离开电脑的时候，我喜欢打球、看电影和听音乐。",
+  "推特上我给自己写的简介是「20W 功耗、4-token 窗口、高幻觉率，但少样本泛化拉满的碳基端侧推理器」，平时大家叫我 Lyle。",
+  "大学学的是电子商务，毕业后误打误撞写上了代码。以前还挺骄傲自己终于能用 CSS 把一个元素居中了，现在反倒天天在跟机器人、调度系统，还有一堆 Agent 和工作流打交道。",
+  "不写代码的时候，我会打球、看动漫，也爱折腾各种顺手的小工具。因为留了长发，打球前还认真研究过哪条发带绑得稳又不勒头疼；偶尔也会为了找动漫里某个一闪而过的木屋场景翻半天。比起把自己卷成一台停不下来的机器，现在更想慢一点，往前走，但没那么着急。",
 ];
 
 export const now = [
-  "写前端开发笔记",
-  "探索大语言模型和 RAG",
-  "折腾个人博客",
-  "打球、看电影和听音乐",
+  "折腾 AI 工作流和 Agent 协作",
+  "搭机器人中控与调度系统",
+  "折腾个人博客和顺手的小工具",
+  "打球、看动漫，偶尔发发呆",
 ];
+
+export const profileFaq = [
+  {
+    q: "你在做什么？",
+    a: "平时写代码，也搭机器人软件平台和调度系统，最近花了很多时间研究怎么用 Agent 和工作流把研发流程理顺。",
+  },
+  {
+    q: "最近在折腾什么？",
+    a: "主要在打磨自己的 AI 研发工作流，有空也会折腾个人博客和各种顺手的小工具。",
+  },
+] as const;

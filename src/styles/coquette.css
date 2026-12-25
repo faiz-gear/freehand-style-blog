@@ -65,6 +65,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: clamp(12px, 1.5cqw, 22px);
   pointer-events: none;
   text-align: center;
   white-space: nowrap;
@@ -74,12 +75,15 @@
 }
 .cdp-eyebrow {
   font-weight: 300;
-  font-size: clamp(13px, 1.9cqw, 22px);
+  font-size: clamp(13px, 1.55cqw, 20px);
   letter-spacing: 0.01em;
+  max-width: 90vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: color-mix(in oklab, var(--cdp-fg) 78%, transparent);
 }
 .cdp-headline {
-  /* Keep the original wordmark's footprint and bow anchor with the longer blog name. */
+  /* Keep the original wordmark's footprint and bow anchor with the blog wordmark. */
   display: grid;
   grid-template-columns: 3.37575em;
   justify-items: center;
@@ -94,12 +98,12 @@
   padding: 0 0.08em;
 }
 .blog-wordmark {
-  transform: scaleX(0.774);
+  transform: scaleX(0.84);
 }
 .cdp-hello-bow {
   position: absolute;
-  right: -0.3em;
-  top: -0.12em;
+  right: -0.28em;
+  top: -0.04em;
   width: 0.4em;
   height: 0.28em;
 }

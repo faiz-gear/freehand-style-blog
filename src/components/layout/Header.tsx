@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { site } from "~/lib/profile";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -15,7 +16,7 @@ export default function Header() {
             className="font-handwriting-primary rotate-hand-slight-left text-3xl"
           >
             <span className="inline-block transform transition-transform hover:scale-110">
-              Lyle的随笔涂鸦：思想的自由表达
+              {site.title}：{site.shortSlogan}
             </span>
           </Link>
         </div>

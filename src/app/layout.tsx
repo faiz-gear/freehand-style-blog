@@ -1,6 +1,7 @@
 import "~/styles/globals.css";
 import type { Metadata, Viewport } from "next";
 import MainLayout from "~/components/layout/MainLayout";
+import { site } from "~/lib/profile";
 import "~/styles/coquette.css";
 
 export const revalidate = 86400;
@@ -12,8 +13,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: { default: "Lyle 的随笔涂鸦", template: "%s | Lyle 的博客" },
-  description: "Lyle 的随笔涂鸦，记录编程、设计与生活。",
+  title: { default: site.title, template: site.titleTemplate },
+  description: site.description,
   icons: { icon: "/bow.svg" },
 };
 
