@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { biography, site } from "~/lib/profile";
 import {
   HandwritingText,
   PaperShake,
@@ -28,24 +29,14 @@ export default function HomeContentWithAnimations({
         <PaperShake intensity={0.5}>
           <div className="border-ink-primary bg-paper-secondary rotate-hand-slight-right rounded-lg border-2 border-dashed p-6">
             <HandwritingText
-              text="嗨 👋, 我是 Lyle Lu"
+              text={site.aboutTitle}
               tag="h2"
               className="mb-4"
             />
             <div className="text-ink-secondary space-y-4">
-              <p>
-                我是一名<strong>Web开发者👨🏻‍💻</strong>
-                ，喜欢使用各种实用的计算机软件并构建美观的网站。
-              </p>
-              <p>
-                我曾经梦想成为一名医生，但现实使我不得不学习一门技术💻。值得骄傲的是，我可以成功地使用CSS居中一个元素😋。
-              </p>
-              <p>
-                目前，我是制造业的一名前端工程师。大学主修电子商务，但我很幸运选择了成为一名程序员，因为它让我能够不断接触新事物和新技术，感受互联网技术的魅力。
-              </p>
-              <p className="font-handwriting-casual text-accent-blue-dark text-lg">
-                幸运的是，我认为我正走在一条我热爱的职业道路上 ❤️
-              </p>
+              {biography.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
             </div>
           </div>
         </PaperShake>

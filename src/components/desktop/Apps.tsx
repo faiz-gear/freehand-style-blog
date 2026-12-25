@@ -1,6 +1,7 @@
 // Adapted from Coquette Desktop Portfolio by Kedhareswer Naidu (MIT, see LICENSE).
 import * as React from "react";
 import Link from "next/link";
+import { site } from "~/lib/profile";
 import { Bow, DocIcon, DockIcon, FolderIcon, ProjectArt } from "./Icons";
 import {
   answerFor,
@@ -395,7 +396,7 @@ export function ContactView({ c }: { c: Ctx }) {
   const [copied, setCopied] = React.useState(false);
   const href = mailtoHref(
     c.email,
-    subject || "Hello from Lyle’s Blog",
+    subject || site.mailSubject,
     body + (from ? "\n\n— " + from : ""),
   );
   return (
@@ -458,7 +459,7 @@ export function ContactView({ c }: { c: Ctx }) {
         <input
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          placeholder="Hello from Lyle’s Blog"
+          placeholder={site.mailSubject}
         />
       </label>
       <textarea

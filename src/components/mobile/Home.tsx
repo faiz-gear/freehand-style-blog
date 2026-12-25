@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { TbBook, TbSearch } from "react-icons/tb";
+import { site } from "~/lib/profile";
 import { type App, type Post, names, postURL, useLibrary } from "./model";
 
 export const homeApps: App[] = [
@@ -72,7 +73,7 @@ export function Status({
           <span className="date">
             {date.getMonth() + 1}月{date.getDate()}日 {weekday(date)}
           </span>
-          {reading && <span className="appname">随笔涂鸦</span>}
+          {reading && <span className="appname">{site.shortTitle}</span>}
         </>
       ) : (
         <div className="island" />
@@ -212,12 +213,14 @@ export function Home() {
   return (
     <>
       <main className="home">
-        <h1 className="sr-only">Lyle 的随笔涂鸦</h1>
+        <h1 className="sr-only">{site.title}</h1>
         <div className="widgets">
           <button className="widgetBtn" onClick={() => open("about")}>
             <span className="widget paper">
               <span className="logotype">
-                Lyle’s{pad ? " " : <br />}Blog
+                {site.wordmarkLines[0]}
+                {pad ? " " : <br />}
+                {site.wordmarkLines[1]}
                 <Bow />
                 <svg viewBox="0 0 132 12" aria-hidden="true">
                   <path
@@ -229,9 +232,9 @@ export function Home() {
                   />
                 </svg>
               </span>
-              <span className="sign">编程、设计与生活</span>
+              <span className="sign">{site.shortSlogan}</span>
             </span>
-            <span className="label">随笔涂鸦</span>
+            <span className="label">{site.shortTitle}</span>
           </button>
           <button
             className="widgetBtn"
@@ -255,8 +258,8 @@ export function Home() {
                   <TbBook size={16} />
                   {recent ? "继续阅读" : "博客文章"}
                 </span>
-                <b>{recent?.title ?? "随笔涂鸦"}</b>
-                <span>Lyle Lu</span>
+                <b>{recent?.title ?? site.shortTitle}</b>
+                <span>{site.name}</span>
               </span>
               <span className="label">博客文章</span>
             </Link>

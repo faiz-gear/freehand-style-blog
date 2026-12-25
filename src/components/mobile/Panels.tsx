@@ -11,7 +11,15 @@ import {
   TbMoon,
   TbSun,
 } from "react-icons/tb";
-import { biography, projects, groups, now, contacts } from "~/lib/profile";
+import {
+  biography,
+  contacts,
+  groups,
+  now,
+  profileFaq,
+  projects,
+  site,
+} from "~/lib/profile";
 import { AppButton, Calendar, Glyph, Picture, homeApps } from "./Home";
 import {
   names,
@@ -28,8 +36,7 @@ const Slides = dynamic(
 );
 const allApps: App[] = [...homeApps, "contact", "message", "theme", "search"];
 const faq = [
-  ["你做什么工作？", biography[0]],
-  ["最近在学什么？", biography[2]],
+  ...profileFaq.map(({ q, a }) => [q, a] as const),
   [
     "怎么找文章？",
     "轻点主屏幕上的「博客文章」，也可以用「搜索」查找标题和标签。",
@@ -386,7 +393,7 @@ function Details({
       return (
         <>
           <div className="qa" aria-live="polite">
-            <p>嗨，我是 Lyle Lu</p>
+            <p>{site.aboutTitle}</p>
             {selected !== undefined && (
               <>
                 <p className="userQ">{faq[selected]?.[0]}</p>
@@ -424,7 +431,7 @@ export function Panels({
     app === "settings"
       ? "阅读设置"
       : app === "about"
-        ? "嗨，我是 Lyle Lu"
+        ? site.aboutTitle
         : app === "contact"
           ? "联系我"
           : app === "calendar"

@@ -1,3 +1,5 @@
+import { site } from "~/lib/profile";
+
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
@@ -7,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between md:flex-row">
           <div className="rotate-hand-slight-left mb-4 md:mb-0">
             <p className="text-handwritten text-center md:text-left">
-              © {currentYear} 手绘风格博客 | 用手绘风格讲述编程与生活
+              © {currentYear} {site.title} | {site.shortSlogan}
             </p>
           </div>
 
@@ -41,7 +43,7 @@ export default function Footer() {
         <div className="divider-hand my-4"></div>
 
         <p className="text-ink-light font-handwriting-body rotate-hand-slight-right text-center text-sm">
-          用 Next.js 搭建 | Lyle的随笔涂鸦 |{" "}
+          用 Next.js 搭建 | {site.title} |{" "}
           <a
             href="/contact"
             className="hover:text-accent-blue transition-colors"

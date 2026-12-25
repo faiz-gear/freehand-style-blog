@@ -3,7 +3,15 @@
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import type { BlogPostListItem } from "~/types/blog";
-import { biography, contacts, groups, projects, now } from "~/lib/profile";
+import {
+  biography,
+  contacts,
+  groups,
+  now,
+  profileFaq,
+  projects,
+  site,
+} from "~/lib/profile";
 import CoquetteDesktop from "~/components/desktop/CoquetteDesktop";
 import type { DesktopFolder } from "~/components/desktop/model";
 
@@ -126,7 +134,7 @@ export default function DeviceLayout({
     <CoquetteDesktop
       initialDate={initialDate}
       folders={folders}
-      about={{ title: "嗨，我是 Lyle Lu", paragraphs: biography }}
+      about={{ title: site.aboutTitle, paragraphs: biography }}
       links={contacts.slice(1).map(([label, , url]) => ({ label, url }))}
       email={contacts[0][1]}
       skills={[
@@ -142,8 +150,7 @@ export default function DeviceLayout({
       ]}
       now={now}
       faq={[
-        { q: "你做什么工作？", a: biography[0]! },
-        { q: "最近在学什么？", a: biography[2]! },
+        ...profileFaq,
         {
           q: "怎么找文章？",
           a: "双击桌面上的博客文章，或者按 ⌘ K / Ctrl K 搜索标题和标签。",
