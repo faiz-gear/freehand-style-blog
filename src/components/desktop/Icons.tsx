@@ -513,6 +513,16 @@ export function DockIcon({
         </>
       );
       break;
+    case "ppt":
+      body = (
+        <>
+          {tile("#d24726")}
+          <path d="M12 11h17.5a6.5 6.5 0 0 1 0 13H12z" fill="#fff" opacity=".96" />
+          <path d="M12 11v26h7V29h10.5a6.5 6.5 0 0 0 0-13H19v-5z" fill="#fff" opacity=".96" />
+          <path d="M19 16h9a2.8 2.8 0 0 1 0 5.6h-9z" fill="#d24726" />
+        </>
+      );
+      break;
     case "trash":
       body = (
         <>
